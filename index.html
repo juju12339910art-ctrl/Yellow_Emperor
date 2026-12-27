@@ -714,7 +714,7 @@
     padding: 20px 18px max(24px, env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     overflow: hidden;
     box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
   }
@@ -759,6 +759,18 @@
     gap: 8px;
     overflow-x: auto;
     padding-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  .catalog-status-bar {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+    flex-shrink: 0;
   }
 
   .chip-btn {
@@ -993,8 +1005,12 @@
         <h2>📜 365天《黃帝內經》總覽</h2>
         <button class="close-modal-btn" id="closeCatalogBtn">✕</button>
       </div>
-      <input type="search" class="search-input" id="searchInput" placeholder="搜尋篇名、經文或養生關鍵字..." />
+      <input type="search" class="search-input" id="searchInput" placeholder="搜尋篇名、天數(1-365)、經文或養生關鍵字..." />
       <div class="theme-chips" id="themeChips"></div>
+      <div class="catalog-status-bar">
+        <span id="catalogCountText">共 365 則養生經典</span>
+        <span>點擊任一則立即品讀</span>
+      </div>
       <div class="verse-list" id="catalogList"></div>
     </div>
   </div>
@@ -1653,7 +1669,7 @@ const NEIJING_EXTRA_300 = [
   ["靈樞・陰陽二十五人", "調神養心", "先立其年，以知其時……和於陰陽，調於四時，知其逆順，此之謂也。", "認識自己的性格與體質特點，順應四時陰陽變化來調整飲食與情緒節奏，每個人都能活出最佳狀態。", "急性子（偏火型體質）平時多喝菊花茶、百合湯降心火；慢性子（偏土水體質）多做快走運動提振陽氣，剛柔並濟最健康。"],
   ["靈樞・五音五味", "氣血養護", "婦人之生，有餘於氣，不足於血，以其數脫血也。", "女性因為生理週期與孕育的緣故，天生往往「氣有餘而血不足」，因此女性養生的核心重點在於「養血調肝」。", "女性朋友平時多吃紅棗、枸杞、黑芝麻、菠菜與桂圓，注意腹部與雙腳保暖，氣血足了自然面若桃花！"],
   ["靈樞・百病始生", "治未病", "風雨寒熱，不得虛，邪不能獨傷人。卒然逢疾風暴雨而不病者，蓋無虛，故邪不能獨傷人。此必因虛邪之風，與其身形，兩虛相得，乃客其形。", "外在的風雨寒熱如果沒有遇到人體正氣虛弱，是無法單獨讓人得病的；只有當人自己熬夜勞累體虛時，風寒才會趁虛而入。", "再忙也要守住睡眠底線！只要自己不先「虛」，外在天氣怎麼變化都傷不了你。"],
-  ["靈樞・行針", "調神養心", "重陽之人，熇熇高高，言語善疾，舉足善高，心肺之臟氣有餘，陽氣滑盛而揚。", "陽氣旺盛的人說話爽朗明快、走路步履輕盈、心肺功能強健，充滿正面感染力。", "走路時試著把步伐邁得輕快一點、說話聲音溫潤清晰一點，身體的陽氣就會跟著被帶動起來！"],
+  ["靈樞・行針", "調神養心", "重陽之人，熇熇高高，言語善疾，舉足善高，心肺之臟氣有餘，陽氣滑盛而揚。", "陽氣旺盛的人說話爽朗明快、走路步履輕盈、心肺功能強健，充滿正面感染力。", "走路時試著把步伐邁得輕快一點、說話聲音溫潤清晰一點，身體的陽氣就會跟著被動起來！"],
   ["靈樞・上膈", "飲食有節", "氣為上，膈為下，氣飲之所聚也……飲食不下，膈塞不通，邪在胃脘。", "如果吃飯時生氣、狼吞虎嚥或吃太冷太硬，就容易讓食道與胃脘氣機阻塞、打嗝胸悶。", "「食不語，寢不言」，吃飯時保持心情愉快、細嚼慢嚥每一口食物，腸胃吸收好、永遠不胃痛。"],
   ["靈樞・口問", "起居有常", "黃帝曰：人之欠者，何氣使然？岐伯曰：衛氣晝日行於陽，夜半則行於陰，陰者主夜，夜者臥……陽氣盡，陰氣盛，則目瞑；陰氣盡而陽氣盛，則寤矣。", "人為什麼會打呵欠想睡覺？因為到了晚上陽氣收斂、陰氣漸盛，眼皮自然下垂想睡覺；到了清晨陰氣退去、陽氣生發，人就自然醒來。", "順應「陽盛則醒、陰盛則睡」的自然生理時鐘，晚上睏了就上床睡覺，不要硬撐滑手機把睡意趕跑！"],
   ["靈樞・口問", "氣血養護", "耳者，宗脈之所聚也，故胃中空則宗脈虛，虛則下溜，脈有所竭者，故耳鳴。", "耳朵是全身多條經脈匯聚的地方！如果長期沒好好吃飯導致脾胃空虛、氣血不足，就容易出現耳鳴或聽力下降。", "每天用雙手食指與中指夾住耳朵上下搓熱 30 下，再用手掌心輕按耳孔後突然放開（鳴天鼓），能聰耳健腦又補腎！"],
@@ -1934,7 +1950,7 @@ const NEIJING_EXTRA_300 = [
   ["靈樞・骨度", "起居有常", "眾人常食飲，則五臟六腑皆稟氣於胃。", "規律均衡的三餐飲食是五臟六腑獲得能量的共同源頭，好好吃飯就是最踏實的養生。", "三餐盡量在固定時間享用，細嚼慢嚥每一口食物，讓胃輕鬆消化、全身充分吸收營養。"],
   ["靈樞・營氣", "起居有常", "營氣之道，內穀為寶……常營無已，終而復始，是謂天地之紀。", "五穀雜糧化生的營氣在全身經脈中循環無已、終而復始，與天地運行同頻。", "每天吃一碗雜糧粥或糙米飯，配合充足睡眠，體內的營氣循環就能永遠保持年輕活力。"],
   ["靈樞・脈度", "氣血養護", "蹺脈者，少陰之別，起於然谷之後，上內踝之上……男子數其陽，女子數其陰。", "腳踝內外兩側的「陰蹺脈、陽蹺脈」主掌腿腳靈活與眼睛開合睡眠，常轉動腳踝能讓走路穩健、睡眠安穩。", "看電視時雙腳輪流順時針、逆時針轉動腳踝各 30 圈，能刺激足三陰三陽與蹺脈，防跌倒又助眠！"],
-  ["靈樞・四時氣", "順應四時", "四時之氣，各有所在，灸刺之道，得氣穴為定。故春取經血脈分肉之間……夏取盛經孫絡……秋取經輸……冬取井滎。", "順應四季氣候特點調整保養重點，春天疏通筋脈、夏天宣發氣血、秋天收斂潤燥、冬天溫補固本。", "一年四季有節奏地保養，就像農夫春耕、夏耘、秋收、冬藏一樣，年年都能收穫健康的果實！"],
+  ["靈樞・四時氣", "順應四時", "四時之氣，各有所在，灸刺之道，得氣穴為定。故春取經血脈分肉之間……夏取諸輸孫絡肌肉皮膚之上……秋取諸合，餘如春法……冬取諸井諸輸之分。", "順應四季氣候特點調整保養重點，春天疏通筋脈、夏天宣發氣血、秋天收斂潤燥、冬天溫補固本。", "一年四季有節奏地保養，就像農夫春耕、夏耘、秋收、冬藏一樣，年年都能收穫健康的果實！"],
   ["靈樞・五閱五使", "氣血養護", "肺病者喘息鼻張；肝病者眥青；脾病者唇黃；心病者舌卷短，顴赤；腎病者顴與顏黑。", "五官的細微變化能提前反映五臟健康，早發現、早調整飲食作息，就能把健康牢牢守住。", "嘴唇發白多吃紅棗枸杞補氣血，眼眶發黑早點睡覺養腎精，身體的小訊號其實非常貼心好懂！"],
   ["靈樞・逆順肥瘦", "飲食有節", "聖人之所以能通於大道者，以其順天時、察地利、適肥瘦也。", "懂得根據自己體型的胖瘦寒熱來搭配飲食與運動，才能真正吃出健康、動出活力。", "偏胖痰濕體質多吃冬瓜、薏仁、白蘿蔔化濕；偏瘦氣血弱體質多吃山藥、蓮子、紅棗補養，各得其宜！"],
   ["靈樞・五變", "調神養心", "黃帝曰：人之善病風厥漉汗者，何以候之？少俞答曰：肉不堅，腠理疏，則善病風。", "如果平常缺乏運動導致肌肉鬆軟、毛孔疏鬆，稍微吹點風就容易出虛汗感冒。", "每天堅持快走或做八段錦 30 分鐘，把肌肉練得緊實有彈性，皮膚毛孔自然緊密固護體表！"],
@@ -2002,7 +2018,8 @@ const THEME_SVGS = {
   "飲食有節": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>`,
   "情志調和": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>`,
   "氣血養護": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
-  "起居有常": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`
+  "起居有常": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+  "智慧引導": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>`
 };
 
 function safeGetStorage(key, fallback) {
@@ -2307,6 +2324,7 @@ function renderVerse(dayNum, animate = true) {
 function renderCatalog() {
   const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
   const listEl = document.getElementById("catalogList");
+  const countEl = document.getElementById("catalogCountText");
   const filtered = NEIJING_VERSES_365.filter(v => {
     const matchTheme = state.catalogFilter === "全部" || v.theme === state.catalogFilter;
     const matchKey = !keyword ||
@@ -2314,11 +2332,19 @@ function renderCatalog() {
       v.text.toLowerCase().includes(keyword) ||
       v.meaning.toLowerCase().includes(keyword) ||
       v.life.toLowerCase().includes(keyword) ||
-      String(v.day).includes(keyword);
+      `day ${v.day}`.includes(keyword) ||
+      `day${v.day}`.includes(keyword) ||
+      String(v.day) === keyword;
     return matchTheme && matchKey;
   });
 
-  listEl.innerHTML = filtered.slice(0, 120).map(v => `
+  if (countEl) {
+    countEl.textContent = state.catalogFilter === "全部" && !keyword
+      ? `共 ${filtered.length} 則完整養生經典（DAY 1 ～ DAY 365）`
+      : `篩選結果：共 ${filtered.length} 則`;
+  }
+
+  listEl.innerHTML = filtered.map(v => `
     <button class="verse-item" onclick="selectCatalogDay(${v.day})">
       <div class="verse-item-top">
         <span>DAY ${v.day}・${v.ref}</span>
@@ -2597,7 +2623,7 @@ function bindEvents() {
     }
   });
 
-  const themes = ["全部", "順應四時", "調神養心", "治未病", "陽氣為本", "飲食有節", "情志調和", "氣血養護", "起居有常"];
+  const themes = ["全部", "順應四時", "調神養心", "治未病", "陽氣為本", "飲食有節", "情志調和", "氣血養護", "起居有常", "智慧引導"];
   document.getElementById("themeChips").innerHTML = themes.map(t =>
     `<button class="chip-btn ${t === "全部" ? "active" : ""}" data-chip="${t}">${t}</button>`
   ).join("");
