@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="每日黃帝內經" />
+<meta name="application-name" content="每日黃帝內經" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#FAF6EE" id="metaThemeColor" />
+<link rel="manifest" id="pwaManifestLink" />
+<link rel="icon" type="image/png" id="faviconPngLink" />
+<link rel="apple-touch-icon" id="appleTouchIconLink" />
+<title>每日一句黃帝內經｜365天中醫養生PWA典藏版</title>
+<style>
+  :root {
+    --font-sans: "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: "Songti TC", "Noto Serif CJK TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", Georgia, serif;
+
+    /* 預設：暖陽本草（溫潤清透、高級醫典書卷氣、極致高對比） */
+    --bg-base: #FAF6EE;
+    --bg-gradient-1: #FFFFFF;
+    --bg-gradient-2: #EFE4CE;
+    --card-bg: #FFFFFF;
+    --card-edge: #D4C09E;
+    --btn-bg: #FDFBF7;
+    --text-primary: #22180E;
+    --text-secondary: #3D2D1D;
+    --text-muted: #7A634C;
+    --accent: #965215;
+    --accent-bright: #BE7026;
+    --accent-light: #E4C394;
+    --accent-soft: #F7EFE1;
+    --ribbon-bg: linear-gradient(180deg, #B91C1C 0%, #991B1B 100%);
+    --beam-color: rgba(255, 244, 222, 0.75);
+    --glow-shadow: 0 12px 32px rgba(92, 64, 32, 0.08);
+    --font-verse: 26px;
+    --font-note: 19px;
+  }
+
+  [data-theme="herbal"] {
+    /* 青囊本草：清新護眼、草木生機 */
+    --bg-base: #F2F8F4;
+    --bg-gradient-1: #FFFFFF;
+    --bg-gradient-2: #DCECE3;
+    --card-bg: #FFFFFF;
+    --card-edge: #9FC7B2;
+    --btn-bg: #F7FCF9;
+    --text-primary: #152A20;
+    --text-secondary: #254133;
+    --text-muted: #587B69;
+    --accent: #1C694B;
+    --accent-bright: #2B8864;
+    --accent-light: #98CFB6;
+    --accent-soft: #E7F4ED;
+    --ribbon-bg: linear-gradient(180deg, #B91C1C 0%, #991B1B 100%);
+    --beam-color: rgba(232, 246, 239, 0.75);
+    --glow-shadow: 0 12px 32px rgba(22, 78, 59, 0.08);
+  }
+
+  [data-theme="celadon"] {
+    /* 汝窯天青：寧神靜氣、清雅溫潤 */
+    --bg-base: #F2F6F9;
+    --bg-gradient-1: #FFFFFF;
+    --bg-gradient-2: #DCE7F0;
+    --card-bg: #FFFFFF;
+    --card-edge: #A4C2D6;
+    --btn-bg: #F7FAFC;
+    --text-primary: #162633;
+    --text-secondary: #263C4D;
+    --text-muted: #59778F;
+    --accent: #1E5F82;
+    --accent-bright: #2C7CA6;
+    --accent-light: #9CC5DE;
+    --accent-soft: #E7F1F7;
+    --ribbon-bg: linear-gradient(180deg, #B45309 0%, #92400E 100%);
+    --beam-color: rgba(230, 242, 250, 0.75);
+    --glow-shadow: 0 12px 32px rgba(29, 100, 133, 0.08);
+  }
+
+  [data-theme="night"] {
+    /* 松煙夜讀：深邃沉穩、夜間護眼 */
+    --bg-base: #14171A;
+    --bg-gradient-1: #1E2328;
+    --bg-gradient-2: #0D0F12;
+    --card-bg: #1D2227;
+    --card-edge: #46505A;
+    --btn-bg: #262C33;
+    --text-primary: #F7F4EB;
+    --text-secondary: #E6E0D3;
+    --text-muted: #9BA3AB;
+    --accent: #E0B84C;
+    --accent-bright: #F0CA65;
+    --accent-light: #A6852E;
+    --accent-soft: #2B2820;
+    --ribbon-bg: linear-gradient(180deg, #B91C1C 0%, #7F1D1D 100%);
+    --beam-color: rgba(224, 184, 76, 0.08);
+    --glow-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: linear-gradient(180deg, var(--bg-gradient-1) 0%, var(--bg-base) 45%, var(--bg-gradient-2) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.3s ease;
+    position: relative;
+  }
+
+  .sanctuary-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .sun-beam {
+    position: absolute;
+    top: -15%;
+    left: -10%;
+    width: 130%;
+    height: 60%;
+    background: radial-gradient(ellipse at top left, var(--beam-color) 0%, transparent 70%);
+  }
+
+  .herbal-watermark {
+    position: absolute;
+    top: -70px;
+    right: -70px;
+    width: 300px;
+    height: 300px;
+    opacity: 0.07;
+    color: var(--accent);
+    animation: slowSpin 120s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top)) 14px max(26px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 17px;
+  }
+
+  .brand-text h1 {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .icon-pill-btn {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .control-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-edge);
+    border-radius: 14px;
+    padding: 6px 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  }
+
+  .font-switcher {
+    display: flex;
+    gap: 5px;
+  }
+
+  .font-btn {
+    padding: 5px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .font-btn.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .theme-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .theme-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--card-edge);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .theme-dot.active {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--accent);
+  }
+
+  .dot-parchment { background: linear-gradient(135deg, #F5E6C8, #965215); }
+  .dot-herbal { background: linear-gradient(135deg, #A7E0C3, #1C694B); }
+  .dot-celadon { background: linear-gradient(135deg, #B5D8EB, #1E5F82); }
+  .dot-night { background: linear-gradient(135deg, #3A424A, #14171A); }
+
+  .classic-book-card {
+    position: relative;
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 12px;
+    border: 2px solid var(--card-edge);
+    box-shadow: var(--glow-shadow);
+    transition: transform 0.3s ease;
+  }
+
+  .classic-book-card.card-refresh {
+    animation: cardFadeIn 0.35s ease;
+  }
+
+  @keyframes cardFadeIn {
+    from { opacity: 0.5; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ribbon-bookmark {
+    position: absolute;
+    top: -6px;
+    right: 26px;
+    background: var(--ribbon-bg);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    padding: 8px 14px 14px;
+    border-radius: 6px 6px 0 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    z-index: 2;
+  }
+
+  .inner-gold-frame {
+    border: 1.5px solid var(--card-edge);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+  }
+
+  .arch-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .arch-window-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--card-edge);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .theme-pill {
+    display: inline-block;
+    width: fit-content;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .date-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .verse-body {
+    font-family: var(--font-serif);
+    font-size: var(--font-verse);
+    font-weight: 700;
+    line-height: 1.75;
+    color: var(--text-primary);
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    border-radius: 12px;
+    padding: 4px 6px;
+  }
+
+  .verse-body.speaking-highlight {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-light);
+  }
+
+  .drop-cap {
+    float: left;
+    font-size: 2.15em;
+    line-height: 0.95;
+    padding: 4px 10px 2px 0;
+    color: var(--accent);
+    font-weight: 900;
+  }
+
+  .verse-ref {
+    text-align: right;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .voice-player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-base) 100%);
+    border: 1.5px solid var(--card-edge);
+  }
+
+  .voice-play-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 78, 59, 0.24);
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+
+  .voice-play-btn:active {
+    transform: scale(0.97);
+  }
+
+  .voice-play-btn.is-speaking {
+    background: linear-gradient(135deg, #DC2626, #991B1B);
+    box-shadow: 0 4px 14px rgba(185, 28, 28, 0.32);
+  }
+
+  .sound-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+  }
+
+  .sound-wave span {
+    display: block;
+    width: 3px;
+    height: 6px;
+    border-radius: 2px;
+    background: #FFFFFF;
+    animation: waveBounce 0.7s ease-in-out infinite alternate;
+  }
+
+  .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+  .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+  .sound-wave span:nth-child(4) { animation-delay: 0.45s; height: 15px; }
+
+  @keyframes waveBounce {
+    0% { transform: scaleY(0.45); }
+    100% { transform: scaleY(1.15); }
+  }
+
+  .voice-rate-btn {
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 13px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .voice-rate-btn:active {
+    transform: scale(0.95);
+  }
+
+  .divider-ornament {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent);
+    font-size: 14px;
+    margin: 12px 0;
+  }
+
+  .divider-ornament::before,
+  .divider-ornament::after {
+    content: "";
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--accent-light), transparent);
+  }
+
+  /* 白話養生詳解區塊 */
+  .devotional-box {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255,255,255,0.04) 100%);
+    border-radius: 16px;
+    padding: 16px;
+    border-left: 5px solid var(--accent-bright);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .devotional-box.speaking-highlight {
+    box-shadow: 0 0 0 2px var(--accent-light);
+  }
+
+  .devotional-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .devotional-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .explain-block {
+    font-size: var(--font-note);
+    line-height: 1.78;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .explain-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-right: 6px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 0.78em;
+    font-weight: 900;
+    vertical-align: 1px;
+  }
+
+  .explain-tag.life-tag {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .amen-bar {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--bg-base);
+    border: 1.5px dashed var(--accent-light);
+  }
+
+  .amen-hint {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .amen-btn {
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--accent-soft);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .amen-btn:active {
+    transform: scale(0.92);
+  }
+
+  .card-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .action-btn {
+    height: 48px;
+    padding: 0 6px;
+    border-radius: 14px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    transition: all 0.18s ease;
+  }
+
+  .action-btn:active {
+    transform: scale(0.96);
+  }
+
+  .action-btn.favorited {
+    background: #FFF1F2;
+    border-color: #F43F5E;
+    color: #E11D48;
+  }
+
+  .action-btn.primary-art {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+
+  .nav-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    height: 50px;
+    padding: 0 6px;
+    border-radius: 15px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .nav-btn:active {
+    transform: scale(0.96);
+  }
+
+  .nav-btn.today-btn {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .random-btn {
+    width: 100%;
+    height: 50px;
+    border-radius: 15px;
+    border: 1.5px solid var(--accent);
+    background: var(--btn-bg);
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    transition: transform 0.15s ease;
+  }
+
+  .random-btn:active {
+    transform: scale(0.97);
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-radius: 28px 28px 0 0;
+    padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h2 {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .close-modal-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .theme-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .chip-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+    color: #FFFFFF;
+  }
+
+  .verse-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 2px;
+  }
+
+  .verse-item {
+    padding: 14px;
+    border-radius: 16px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .verse-item-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .verse-item-text {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .card-style-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .style-tab {
+    padding: 9px 4px;
+    border-radius: 12px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .style-tab.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+    color: #FFFFFF;
+  }
+
+  .canvas-preview-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-base);
+    border-radius: 16px;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  #shareCanvas {
+    max-width: 100%;
+    max-height: 52vh;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .floating-blessing {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    z-index: 120;
+    animation: blessFly 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    text-shadow: 0 2px 8px rgba(255,255,255,0.9);
+  }
+
+  @keyframes blessFly {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -85px) scale(1.25); }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 41, 30, 0.94);
+    color: #FFFDF9;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 99;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="sanctuary-bg" aria-hidden="true">
+    <div class="sun-beam"></div>
+    <svg class="herbal-watermark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="100" cy="100" r="94"/>
+      <circle cx="100" cy="100" r="78" stroke-dasharray="6 6"/>
+      <path d="M100 35c-32 28-48 58-48 86 0 27 21 48 48 48s48-21 48-48c0-28-16-58-48-86z"/>
+      <path d="M100 50v110M100 88l-24-20M100 112l26-22M100 135l-22-18"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-title">
+        <div class="brand-icon">🌿</div>
+        <div class="brand-text">
+          <h1>每日一句黃帝內經</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-pill-btn" id="openCatalogBtn" aria-label="365天目錄">📜 目錄</button>
+        <button class="icon-pill-btn" id="openFavBtn" aria-label="我的收藏">❤️ <span id="favCountBadge">0</span></button>
+      </div>
+    </header>
+
+    <section class="control-strip" aria-label="閱讀設定">
+      <div class="font-switcher" role="group" aria-label="字體大小">
+        <button class="font-btn active" data-size="25">大字</button>
+        <button class="font-btn" data-size="30">特大</button>
+        <button class="font-btn" data-size="35">超大</button>
+      </div>
+      <div class="theme-dots" role="group" aria-label="養生主題">
+        <button class="theme-dot dot-parchment active" data-theme-val="parchment" title="暖陽本草"></button>
+        <button class="theme-dot dot-herbal" data-theme-val="herbal" title="青囊護眼"></button>
+        <button class="theme-dot dot-celadon" data-theme-val="celadon" title="汝窯天青"></button>
+        <button class="theme-dot dot-night" data-theme-val="night" title="松煙夜讀"></button>
+      </div>
+    </section>
+
+    <main class="classic-book-card" id="mainCard">
+      <div class="ribbon-bookmark" id="dayRibbon">DAY 1</div>
+      <div class="inner-gold-frame">
+        <div class="arch-badge-wrap">
+          <div class="arch-window-icon" id="themeSvgBox"></div>
+          <div class="meta-stack">
+            <span class="theme-pill" id="themeLabel">🌿 順應四時</span>
+            <span class="date-label" id="todayDateLabel">今日中醫養生智慧</span>
+          </div>
+        </div>
+
+        <!-- 語音朗讀控制列（置於主卡片上方） -->
+        <div class="voice-player-bar" role="region" aria-label="語音朗讀控制">
+          <button class="voice-play-btn" id="voicePlayBtn">🔊 聆聽經文與白話詳解</button>
+          <button class="voice-rate-btn" id="voiceRateBtn" title="切換朗讀語速">語速：正常</button>
+        </div>
+
+        <article class="verse-body" id="verseTextContainer"></article>
+        <div class="verse-ref" id="verseRefLabel">—— 素問・上古天真論</div>
+
+        <div class="divider-ornament">✦ 🌿 ✦</div>
+
+        <div class="devotional-box" id="devotionalBox">
+          <div class="devotional-title">🍵 白話字義與日常養生建議</div>
+          <div class="devotional-content" id="devotionalContent"></div>
+        </div>
+
+        <div class="amen-bar">
+          <span class="amen-hint" id="amenCounterText">✨ 順應天時，調和身心氣血</span>
+          <button class="amen-btn" id="amenBtn">🌿 領受安康</button>
+        </div>
+
+        <div class="card-action-row">
+          <button class="action-btn" id="favoriteBtn">🤍 收藏</button>
+          <button class="action-btn" id="copyBtn">📋 複製</button>
+          <button class="action-btn primary-art" id="shareCardBtn">🎨 養生圖卡</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="nav-bar" aria-label="經文切換">
+      <button class="nav-btn" id="prevBtn">◀ 上一句</button>
+      <button class="nav-btn today-btn" id="todayBtn">🌿 回到今日</button>
+      <button class="nav-btn" id="nextBtn">下一句 ▶</button>
+    </nav>
+    <button class="random-btn" id="randomBtn">✨ 隨機抽取一句中醫養生智慧</button>
+  </div>
+
+  <!-- 365天目錄與搜尋彈窗 -->
+  <div class="modal-overlay" id="catalogModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📜 365天《黃帝內經》總覽</h2>
+        <button class="close-modal-btn" id="closeCatalogBtn">✕</button>
+      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="搜尋篇名、經文或養生關鍵字..." />
+      <div class="theme-chips" id="themeChips"></div>
+      <div class="verse-list" id="catalogList"></div>
+    </div>
+  </div>
+
+  <!-- 我的收藏彈窗 -->
+  <div class="modal-overlay" id="favModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>❤️ 我的珍藏養生經文</h2>
+        <button class="close-modal-btn" id="closeFavBtn">✕</button>
+      </div>
+      <div class="verse-list" id="favList"></div>
+    </div>
+  </div>
+
+  <!-- 本草養生祝福圖卡預覽彈窗 -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🎨 本草養生祝福圖卡</h2>
+        <button class="close-modal-btn" id="closeCardBtn">✕</button>
+      </div>
+      <div class="card-style-tabs" id="cardStyleTabs">
+        <button class="style-tab active" data-style="herbal">🌿 青囊本草</button>
+        <button class="style-tab" data-style="parchment">📜 杏林古卷</button>
+        <button class="style-tab" data-style="celadon">🌊 汝窯清泉</button>
+        <button class="style-tab" data-style="autumn">🍂 暖陽丹桂</button>
+      </div>
+      <div class="canvas-preview-wrap">
+        <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="share-actions">
+        <button class="action-btn" id="downloadCardBtn">💾 儲存圖片</button>
+        <button class="action-btn primary-art" id="nativeShareBtn">📤 傳送親友</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製經文</div>
+
+<script>
+/* ================= PWA 圖示與 Manifest 設定（背景支援，無打擾彈窗） ================= */
+function generateAppIconDataUrl(size) {
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const r = size * 0.22;
+
+  const bg = ctx.createLinearGradient(0, 0, size, size);
+  bg.addColorStop(0, "#2E7D5B");
+  bg.addColorStop(1, "#144530");
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.arcTo(size, 0, size, size, r);
+  ctx.arcTo(size, size, 0, size, r);
+  ctx.arcTo(0, size, 0, 0, r);
+  ctx.arcTo(0, 0, size, 0, r);
+  ctx.closePath();
+  ctx.fill();
+
+  const pad = size * 0.065;
+  const ir = size * 0.16;
+  ctx.strokeStyle = "rgba(245, 230, 200, 0.72)";
+  ctx.lineWidth = Math.max(2, size * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(pad + ir, pad);
+  ctx.arcTo(size - pad, pad, size - pad, size - pad, ir);
+  ctx.arcTo(size - pad, size - pad, pad, size - pad, ir);
+  ctx.arcTo(pad, size - pad, pad, pad, ir);
+  ctx.arcTo(pad, pad, size - pad, pad, ir);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+  ctx.beginPath();
+  ctx.arc(size * 0.5, size * 0.34, size * 0.24, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(3, size * 0.032);
+
+  ctx.beginPath();
+  ctx.moveTo(size * 0.5, size * 0.19);
+  ctx.bezierCurveTo(size * 0.26, size * 0.36, size * 0.26, size * 0.62, size * 0.5, size * 0.72);
+  ctx.bezierCurveTo(size * 0.74, size * 0.62, size * 0.74, size * 0.36, size * 0.5, size * 0.19);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(size * 0.5, size * 0.25);
+  ctx.lineTo(size * 0.5, size * 0.72);
+  ctx.moveTo(size * 0.5, size * 0.42);
+  ctx.lineTo(size * 0.39, size * 0.34);
+  ctx.moveTo(size * 0.5, size * 0.51);
+  ctx.lineTo(size * 0.62, size * 0.42);
+  ctx.moveTo(size * 0.5, size * 0.59);
+  ctx.lineTo(size * 0.40, size * 0.52);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#FEF3C7";
+  ctx.font = `900 ${Math.round(size * 0.145)}px "PingFang TC", "Noto Serif CJK TC", "Microsoft JhengHei", serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("內經", size * 0.5, size * 0.845);
+
+  return c.toDataURL("image/png");
+}
+
+function initPWASupport() {
+  try {
+    const icon192 = generateAppIconDataUrl(192);
+    const icon512 = generateAppIconDataUrl(512);
+
+    const faviconEl = document.getElementById("faviconPngLink");
+    const appleIconEl = document.getElementById("appleTouchIconLink");
+    if (faviconEl) faviconEl.href = icon192;
+    if (appleIconEl) appleIconEl.href = icon512;
+
+    const startUrl = (window.location.protocol === "http:" || window.location.protocol === "https:")
+      ? window.location.href
+      : "./";
+
+    const manifestObj = {
+      name: "每日一句黃帝內經",
+      short_name: "每日黃帝內經",
+      start_url: startUrl,
+      display: "standalone",
+      orientation: "portrait",
+      background_color: "#FAF6EE",
+      theme_color: "#2E7D5B",
+      icons: [
+        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json;charset=utf-8" });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const manifestLink = document.getElementById("pwaManifestLink");
+    if (manifestLink) manifestLink.href = manifestUrl;
+  } catch (e) {}
+}
+/* ===================================================================== */
+
+/* 《黃帝內經》（素問・靈樞）核心養生經典名句庫 ＋ 白話字義解釋 ＋ 日常養生建議 */
+const NEIJING_CLASSICS = [
+  {
+    ref: "素問・上古天真論",
+    theme: "順應四時",
+    text: "上古之人，其知道者，法於陰陽，和於術數，食飲有節，起居有常，不妄作勞，故能形與神俱，而盡終其天年，度百歲乃去。",
+    meaning: "上古時代懂得養生之道的人，效法自然界陰陽變化的規律，配合適當的導引調息方法，飲食有節制、不暴飲暴食，作息有規律、不日夜顛倒，不過度勞累消耗身心，所以能保持身體與精神健康和諧，活到自然天壽百歲以上。",
+    life: "養生沒有秘密，就是把「吃飯有節制、睡覺有規律、不勉強熬夜過勞」這三件小事天天做好。"
+  },
+  {
+    ref: "素問・上古天真論",
+    theme: "調神養心",
+    text: "恬惔虛無，真氣從之，精神內守，病安從來？是以志閑而少欲，心安而不懼，形勞而不倦。",
+    meaning: "內心保持安詳清靜、放下過度貪求與雜念，體內的元氣就會順暢運行；精神守在內部不向外耗散，疾病又怎麼會找上門來呢？因此心志悠閒少貪欲，內心安定不恐懼，身體適度活動卻不至於過度疲倦。",
+    life: "少生氣、少計較、不胡思亂想，把神氣收回來照顧自己，就是增強免疫力最好的天然良藥。"
+  },
+  {
+    ref: "素問・四氣調神大論",
+    theme: "治未病",
+    text: "是故聖人不治已病治未病，不治已亂治未亂，此之謂也。夫病已成而後藥之，亂已成而後治之，譬猶渴而穿井，鬥而鑄錐，不亦晚乎！",
+    meaning: "所以最高明的醫者與智者，不是等生病了才去治療，而是在疾病還沒形成前就先預防調理（治未病）。如果等病重了才吃藥、混亂發生了才整治，就像口渴了才開始挖井、打仗了才開始鑄造兵器，豈不是太晚了嗎！",
+    life: "平時覺得有點疲倦、睡不好或肩頸微緊時，就是身體發出的提醒，早點休息散步，別等累出病才看醫生。"
+  },
+  {
+    ref: "素問・四氣調神大論",
+    theme: "順應四時",
+    text: "春三月，此謂發陳，天地俱生，萬物以榮，夜臥早起，廣步於庭，被髮緩形，以使志生，生而勿殺，予而勿奪，賞而勿罰，此春氣之應，養生之道也。",
+    meaning: "春季三個月是萬物推陳出新、生機勃勃的季節。人們應該稍微晚睡一點、早點起床，在庭院或公園寬廣處悠閒散步，放鬆頭髮與衣帶讓身體舒展，保持開朗積極的心情，多鼓勵讚美、不壓抑生氣，這就是順應春季生發之氣的養生法。",
+    life: "春天多到戶外曬曬早晨的太陽、伸展筋骨、穿寬鬆舒適的衣服，心情開朗，肝氣就會順暢。"
+  },
+  {
+    ref: "素問・四氣調神大論",
+    theme: "順應四時",
+    text: "夏三月，此謂蕃秀，天地氣交，萬物華實，夜臥早起，無厭於日，使志無怒，使華英成秀，使氣得泄，若所愛在外，此夏氣之應，養長之道也。",
+    meaning: "夏季三個月是萬物繁茂秀美的季節，陽氣最旺盛。人們應夜裡稍微晚睡、早晨早起，不要討厭陽光，保持心情愉快不發怒，讓體內的陽氣適度隨著微汗向外宣泄，精神飽滿地與外界交流，這就是順應夏氣的養長之道。",
+    life: "夏天別整天躲在冷氣房吹冷風、喝冰水，傍晚微涼時散步流點微汗，反而能排出體內濕氣、精神更好。"
+  },
+  {
+    ref: "素問・四氣調神大論",
+    theme: "順應四時",
+    text: "秋三月，此謂容平，天氣以急，地氣以明，早臥早起，與雞俱興，使志安寧，以緩秋刑，收斂神氣，使秋氣平，無外其志，使肺氣清，此秋氣之應，養收之道也。",
+    meaning: "秋季三個月是自然界萬物成熟收斂的季節，秋風漸緊、天高氣爽。人們應該早睡早起，跟著雞叫的時間作息，保持內心安寧平和，收斂向外發散的情緒與精力，不胡思亂想，使肺氣保持清潤舒暢，這就是順應秋氣的養收之道。",
+    life: "秋天容易感到乾燥或莫名感傷，早點上床睡覺、多喝溫水潤肺，把心神收回來靜心閱讀喝茶最養人。"
+  },
+  {
+    ref: "素問・四氣調神大論",
+    theme: "順應四時",
+    text: "冬三月，此謂閉藏，水冰地坼，無擾乎陽，早臥晚起，必待日光，使志若伏若匿，若有私意，若已有得，去寒就溫，無泄皮膚，使氣亟奪，此冬氣之應，養藏之道也。",
+    meaning: "冬季三個月是萬物閉藏休養的季節，天寒地凍。人們不要輕易驚擾體內的陽氣，應該早睡晚起，一定要等到太陽出來後再出門活動；心神保持內斂安靜，避開寒冷、靠近溫暖，不要在冬天劇烈運動大汗淋漓以免陽氣耗散，這就是順應冬氣的養藏之道。",
+    life: "冬天早晨等太陽出來再出門晨運，注意頭頸、腰背與雙腳保暖，晚上早點睡覺養精蓄銳，來年才會更健康。"
+  },
+  {
+    ref: "素問・生氣通天論",
+    theme: "陽氣為本",
+    text: "陽氣者，若天與日，失其所，則折壽而不彰，故天運當以日光明。是故陽因而上，衛外者也。",
+    meaning: "人體的陽氣就像天空中的太陽一樣重要！如果太陽失去了正常運行，萬物就會黯淡無光；人如果耗損了陽氣，就會減損壽命、身體虛弱。陽氣具有向上升發、在體表保護身體抵禦風寒病邪的重要作用。",
+    life: "保護陽氣就是保護生命力！少喝生冷冰飲、不熬夜透支、常曬背部的太陽，體內太陽足，百病自然不侵。"
+  },
+  {
+    ref: "素問・生氣通天論",
+    theme: "飲食有節",
+    text: "陰之所生，本在五味，陰之五宮，傷在五味。是故味過於酸，肝氣以津，脾氣乃絕；味過於鹹，大骨氣勞，短肌，心氣抑；味過於甘，心氣喘滿，色黑，腎氣不衡。",
+    meaning: "人體五臟精氣的滋養，根本來源於飲食中的酸、苦、甘、辛、鹹五味；但五臟受到傷害，也往往是因為五味偏食過重。吃得太酸會傷脾胃，吃得太鹹會傷腎與骨骼、加重心臟負擔，吃得太甜會讓人胸悶氣喘、影響腎氣平衡。",
+    life: "美食不在重口味，清淡均衡最養生！少鹽、少糖、少油炸，五穀雜糧搭配新鮮蔬果，五臟六腑最歡喜。"
+  },
+  {
+    ref: "素問・舉痛論",
+    theme: "情志調和",
+    text: "百病生於氣也。怒則氣上，喜則氣緩，悲則氣消，恐則氣下，寒則氣收，炅則氣泄，驚則氣亂，勞則氣耗，思則氣結。",
+    meaning: "許多疾病都是因為體內「氣機」失調引起的！大怒會讓氣血往上衝（頭暈血壓高）；過度狂喜會讓心氣渙散；悲傷會消耗肺氣；恐懼會讓腎氣下陷；受寒會使氣血收縮不通；受驚會讓心神混亂；過度勞累會耗損元氣；思慮過度會讓脾胃氣機鬱結（吃不下飯）。",
+    life: "《黃帝內經》點破「百病生於氣」！遇到煩心事深呼吸三次、不生悶氣、不過度鑽牛角尖，氣順了病就少一半。"
+  },
+  {
+    ref: "素問・陰陽應象大論",
+    theme: "情志調和",
+    text: "怒傷肝，悲勝怒；喜傷心，恐勝喜；思傷脾，怒勝思；憂傷肺，喜勝憂；恐傷腎，思勝恐。",
+    meaning: "過度的情緒會傷害對應的內臟：大怒傷肝，過度狂喜傷心，思慮過度傷脾胃，憂愁悲傷傷肺，驚恐害怕傷腎。同時情緒之間也可以相互調節平衡，例如開朗的喜悅（喜）能夠化解心頭的憂愁悲傷（憂）。",
+    life: "心情低落憂鬱時，多聽輕快音樂、看場喜劇或找老朋友聊聊天，用歡笑來化解憂愁，就是最天然的疏肝潤肺法。"
+  },
+  {
+    ref: "素問・五臟生成",
+    theme: "氣血養護",
+    text: "故人臥血歸於肝，肝受血而能視，足受血而能步，掌受血而能握，指受血而能攝。",
+    meaning: "當人躺下來安靜休息睡眠時，全身的血液就會回流到肝臟進行滋養與淨化。肝臟得到充足血液滋養，眼睛就能看得清晰明亮；雙腳得到血液滋養就能穩健走路；手掌與手指得到血液滋養就能靈活抓握。",
+    life: "晚上 11 點前上床躺平休息，就是給肝臟和眼睛最好的保養！睡飽了，第二天自然眼明腳健、手腳靈活。"
+  },
+  {
+    ref: "素問・宣明五氣",
+    theme: "起居有常",
+    text: "五勞所傷：久視傷血，久臥傷氣，久坐傷肉，久立傷骨，久行傷筋。",
+    meaning: "日常生活中有五種過度勞損會傷害身體：看螢幕或書本太久會耗傷心肝血液（久視傷血）；整天躺著不動會讓氣機運行無力（久臥傷氣）；坐著太久不動會使肌肉鬆弛、脾胃運化變慢（久坐傷肉）；站太久會傷腰膝骨骼；走太久不休息會勞損筋脈。",
+    life: "凡事過猶不及！看手機或看電視每 30 分鐘就起來走動伸展一下，坐、臥、走、看交替進行最健康。"
+  },
+  {
+    ref: "素問・臟氣法時論",
+    theme: "飲食有節",
+    text: "毒藥攻邪，五穀為養，五果為助，五畜為益，五菜為充，氣味合而服之，以補精益氣。",
+    meaning: "藥物是用來攻克病邪的，而日常滋養身體的根本則是飲食搭配：以五穀雜糧（稻、黍、稷、麥、豆）作為營養主食（為養），以各種水果作為輔助（為助），以適量肉蛋魚類作為補益（為益），以各式蔬菜作為補充（為充），口味調和搭配食用，就能補養精氣。",
+    life: "藥補不如食補！每天三餐吃好五穀主食、搭配豐富蔬菜與水果，適量補充優質蛋白質，比吃保健品更實在。"
+  },
+  {
+    ref: "素問・靈蘭秘典論",
+    theme: "調神養心",
+    text: "心者，君主之官也，神明出焉。……故主明則下安，以此養生則壽，歿世不殆。",
+    meaning: "心臟在人體五臟六腑中就像一國的君主（君主之官），統管全身的精神意識與思維活動。只要君主（心神）清明安定，全身十二個器官就會各司其職、和諧安穩；用這樣的心態養生就能健康長壽，一輩子平安沒有危險。",
+    life: "「心安則身安！」遇事不慌張、保持內心安定愉悅，五臟六腑都會跟著你的好心情順暢運作。"
+  },
+  {
+    ref: "素問・靈蘭秘典論",
+    theme: "氣血養護",
+    text: "肺者，相傅之官，治節出焉。肝者，將軍之官，謀慮出焉。脾胃者，倉廩之官，五味出焉。腎者，作強之官，伎巧出焉。",
+    meaning: "肺就像輔助君主的宰相（相傅之官），調節全身氣息與節奏；肝就像英勇的將軍，負責疏通氣血與思考謀劃；脾胃就像掌管糧倉的官員（倉廩之官），把食物轉化為營養輸送全身；腎就像充滿幹勁的官員，主掌精力、骨骼與智慧靈巧。",
+    life: "照顧好脾胃（少吃冰冷甜膩）就像守住家裡的糧倉，脾胃健壯了，全身氣血自然源源不斷。"
+  },
+  {
+    ref: "素問・痺論",
+    theme: "飲食有節",
+    text: "飲食自倍，腸胃乃傷。",
+    meaning: "如果吃喝超過平時胃腸所能承受的份量（暴飲暴食、吃太飽），腸胃的消化功能就會立刻受到損傷，進而產生積食、腹脹、痰濕與各種慢性毛病。",
+    life: "吃飯七分飽，健康活到老！碰到再美味的菜餚也記得留三分餘地，腸胃輕省，人就神清氣爽。"
+  },
+  {
+    ref: "素問・湯液醪醴論",
+    theme: "治未病",
+    text: "精神不進，志意不治，故病不可愈。",
+    meaning: "如果病人自己放棄求生意志、精神消沉不振作，心志鬱結不開朗，即使有再好的藥石治療，疾病也很難痊癒。",
+    life: "心藥是最好的良藥！保持樂觀開朗、對生活充滿信心與盼望，身體的自癒力就會加倍啟動。"
+  },
+  {
+    ref: "素問・調經論",
+    theme: "陽氣為本",
+    text: "血氣者，喜溫而惡寒，寒則泣不能流，溫則消而去之。",
+    meaning: "人體的氣血有一個重要的天性：喜歡溫暖而厭惡寒冷（喜溫而惡寒）。一遇到寒冷，氣血就會像結冰一樣凝滯阻塞、流通不暢；一旦得到溫暖，凝滯的氣血就會融化開來、順暢運行。",
+    life: "身體哪裡覺得痠痛緊繃，往往就是那裡「受寒氣滯」了。多喝溫開水、熱敷泡腳、注意保暖，氣血通了就不痛。"
+  },
+  {
+    ref: "靈樞・本神",
+    theme: "調神養心",
+    text: "故智者之養生也，必順四時而適寒暑，和喜怒而安居處，節陰陽而調剛柔，如是則僻邪不至，長生久視。",
+    meaning: "真正有智慧的人懂得這樣養生：一定順應春夏秋冬四季變化來增減衣物、適應寒暑，調和喜怒情緒、讓居住環境安穩舒適，調節作息動靜與剛柔平衡；做到這些，外在病邪就無法入侵，自然能夠健康長壽、耳聰目明。",
+    life: "隨身帶件薄外套隨時應對溫差，家裡保持通風整潔，心情保持平和，這就是最道地的《黃帝內經》養生法。"
+  },
+  {
+    ref: "靈樞・天年",
+    theme: "氣血養護",
+    text: "血氣已和，榮衛已通，五臟已成，神氣舍心，魂魄畢具，乃成為人。",
+    meaning: "當人體內的氣血和諧順暢、營氣與衛氣（免疫力）流通無阻、五臟功能健全、神氣安住在心中，生命就展現出最完整健康的狀態。",
+    life: "每天清晨拍拍手、伸伸懶腰、深呼吸幾口新鮮空氣，就是在幫全身氣血「開通道路」，讓整天精神飽滿！"
+  },
+  {
+    ref: "靈樞・海論",
+    theme: "飲食有節",
+    text: "胃者，水穀之海，六腑之大源也。五味入口，藏於胃，以養五臟氣。",
+    meaning: "胃是容納食物與水分的大海（水穀之海），也是六腑能量的大源頭。食物的各種營養進入胃裡消化吸收，轉化為滋養五臟六腑的精微之氣。",
+    life: "「有胃氣則生！」早餐一定要吃溫熱好消化的食物，把胃暖起來，整天的元氣就有著落了。"
+  },
+  {
+    ref: "靈樞・營衛生會",
+    theme: "起居有常",
+    text: "老壯不同氣，陰陽異位，願聞其會。岐伯曰：壯者之氣血盛，其肌肉滑，氣道通，營衛之行，不失其常，故晝精而夜瞑。老者之氣血衰，其肌肉枯，氣道澀，五臟之氣相搏，其營氣衰少而衛氣內伐，故晝不精，夜不瞑。",
+    meaning: "年輕力壯的人氣血旺盛、經絡暢通，所以白天精神飽滿、晚上睡得香甜（晝精而夜瞑）；年長的人氣血漸衰、經絡容易澀滯，就容易白天沒精神、晚上睡不著（晝不精，夜不瞑）。透過白天適度活動、晚上靜心泡腳，就能改善氣血循環。",
+    life: "白天多曬太陽適度走動讓陽氣生發，睡前用溫熱水泡腳 15 分鐘引氣歸元，就能找回「白天精神好、晚上睡得香」的節奏。"
+  },
+  {
+    ref: "素問・脈要精微論",
+    theme: "氣血養護",
+    text: "夫脈者，血之府也。長則氣治，短則氣病，數則煩心，大則病進。",
+    meaning: "血脈是血液匯聚運行的通道（血之府）。脈象從容舒長代表氣血和平健康，急促煩躁則代表心火過旺或身體有不適。",
+    life: "平時靜坐時摸摸自己的手腕脈搏，呼吸放慢、心跳平穩從容，就是氣血調和的最佳證明。"
+  },
+  {
+    ref: "素問・平人氣象論",
+    theme: "氣血養護",
+    text: "人以水穀為本，故人絕水穀則死，脈無胃氣亦死。",
+    meaning: "人是靠飲水與五穀雜糧作為生命根本的，脾胃的消化吸收能力（胃氣）是一切生機的基礎。",
+    life: "不管再忙，三餐都要定時定量好好吃飯，細嚼慢嚥，把脾胃照顧好就是照顧好生命之本。"
+  },
+  {
+    ref: "素問・逆調論",
+    theme: "起居有常",
+    text: "胃不和則臥不安。",
+    meaning: "如果晚上吃得太飽、吃太油膩或消化不良導致胃氣不和順，晚上睡覺就會翻來覆去睡不安穩、容易作夢驚醒。",
+    life: "晚餐吃少一點、清淡一點，且睡前 3 小時盡量不再進食，讓腸胃在夜晚安心休息，睡眠品質立刻提升！"
+  },
+  {
+    ref: "素問・刺法論",
+    theme: "治未病",
+    text: "正氣存內，邪不可干。",
+    meaning: "只要身體內部的正氣（免疫力與元氣）充足旺盛，外在的風寒濕熱與病毒病邪就無法侵犯干擾你！（這句話是中醫預防醫學最著名的八字箴言。）",
+    life: "與其整天擔心細菌病毒，不如把重心放在提升自己的「正氣」：吃好、睡好、心情好、常運動，正氣足就不怕生病！"
+  },
+  {
+    ref: "素問・評熱病論",
+    theme: "治未病",
+    text: "邪之所湊，其氣必虛。",
+    meaning: "病邪之所以能夠聚集侵犯身體某個部位，一定是因為那個地方的「正氣」先變得虛弱了。",
+    life: "每次感冒或身體不舒服後，都是一個檢視生活作息的好機會：最近是不是太累、吹到風或心情鬱悶了？及時補足元氣就好。"
+  },
+  {
+    ref: "靈樞・邪客",
+    theme: "起居有常",
+    text: "人與天地相參也，與日月相應也。",
+    meaning: "人的身體與天地自然是相互呼應的整體，也隨著太陽與月亮的運行節奏而變化（日出而作、日落而息）。",
+    life: "順著太陽作息：早上起床拉開窗簾迎接陽光，夜晚減少滑手機的藍光刺激，身體生物鐘自然順暢。"
+  },
+  {
+    ref: "素問・寶命全形論",
+    theme: "順應四時",
+    text: "人以天地之氣生，四時之法成。",
+    meaning: "人稟受天地間的陰陽之氣而誕生，順應春夏秋冬四季的法則而成長成熟。",
+    life: "多親近大自然！週末到公園走走、摸摸樹木草地、呼吸新鮮空氣，就是在吸收天地間最純淨的生氣。"
+  },
+  {
+    ref: "素問・上古天真論（生命節律）",
+    theme: "氣血養護",
+    text: "女子七歲，腎氣盛，齒更髮長；二七而天癸至，任脈通，太衝脈盛，月事以時下，故有子……丈夫八歲，腎氣實，髮長齒更；二八，腎氣盛，天癸至，精氣溢瀉，陰陽和，故能有子。",
+    meaning: "《黃帝內經》揭示了人體生長衰老的自然節律：女性以「七歲」為一個生命週期，男性以「八歲」為一個生命週期，隨著年齡增長，腎氣從充盛逐步走向平緩。懂得順應不同年齡階段的身體變化來保養腎氣與精血，就能延緩衰老、常保健康。",
+    life: "不管現在幾歲，保護「腎氣」都是抗老關鍵：少熬夜、注意腰部與腳底保暖、適量吃黑豆黑芝麻核桃等黑色食物。"
+  },
+  {
+    ref: "素問・四氣調神大論（逆之則傷）",
+    theme: "順應四時",
+    text: "逆春氣，則少陽不生，肝氣內變；逆夏氣，則太陽不長，心氣內洞；逆秋氣，則太陰不收，肺氣焦滿；逆冬氣，則少陰不藏，腎氣獨沉。",
+    meaning: "如果違背了春天的生發之氣，肝氣就會鬱結病變；違背了夏天的生長之氣，心氣就會空虛無力；違背了秋天的收斂之氣，肺氣就會燥熱胸悶；違背了冬天的閉藏之氣，腎氣就會消耗沉滯，到了下一個季節就容易生病。",
+    life: "春養肝、夏養心、秋養肺、冬養腎！跟著四季換季調整穿衣、飲食與睡眠時間，就是最高明的順時養生。"
+  },
+  {
+    ref: "素問・生氣通天論（陰平陽秘）",
+    theme: "陽氣為本",
+    text: "陰平陽秘，精神乃治；陰陽離決，精氣乃絕。",
+    meaning: "人體內的陰精保持平和充沛，陽氣保持固密不外泄（陰平陽秘），人的精神與身體機能就會健康正常；如果陰陽失調、彼此分離決裂，生命精氣就會枯竭。這是中醫養生與治病的最高總綱。",
+    life: "白天該活動時好好活動、曬太陽（養陽），晚上該睡覺時準時關燈安睡（養陰），動靜平衡就是「陰平陽秘」。"
+  },
+  {
+    ref: "素問・生氣通天論（起居謹慎）",
+    theme: "起居有常",
+    text: "故陽氣者，一日而主外，平旦人氣生，日中而陽氣隆，日西而陽氣已虛，氣門乃閉。是故暮而收拒，無擾筋骨，無見霧露，反此三時，形乃困薄。",
+    meaning: "人體的陽氣在一天之中也跟著太陽變化：清晨太陽升起時陽氣開始生發，中午陽氣最旺盛，傍晚太陽西下時陽氣逐漸收斂回體內，毛孔隨之閉合。因此傍晚天黑後應該收斂活動、早點回家休息，不要劇烈運動折騰筋骨，也不要冒著夜露寒風外出。",
+    life: "運動最好選在白天陽光充足時！晚上天黑後適合散步、泡腳、看書靜心，避免深夜劇烈跑步消耗陽氣。"
+  },
+  {
+    ref: "素問・金匱真言論（五臟應四時）",
+    theme: "順應四時",
+    text: "夫精者，身之本也。故藏於精者，春不病溫。",
+    meaning: "人體內的精氣是生命的根本。凡是懂得在冬天妥善保養、珍藏精氣，不熬夜過度消耗的人，到了隔年春天就不容易感染溫熱流行病（感冒發燒）。",
+    life: "冬不藏精，春必病溫！秋冬季節把身體底子養厚實、睡眠充足，開春換季時抵抗力自然比別人強。"
+  },
+  {
+    ref: "素問・陰陽應象大論（治病求本）",
+    theme: "治未病",
+    text: "陰陽者，天地之道也，萬物之綱紀，變化之父母，生殺之本始，神明之府也，治病必求於本。",
+    meaning: "陰陽規律是天地自然運行的總法則，也是萬物生發變化的根源。調理身體與治療疾病，不能只看表面症狀頭痛醫頭，而必須追尋背後陰陽氣血失衡的根本原因（治病必求於本）。",
+    life: "經常上火嘴破不一定是真的「熱」，很多時候是熬夜陰虛引起的「虛火」。早睡滋陰比狂喝涼茶更治本！"
+  },
+  {
+    ref: "素問・陰陽應象大論（七損八益）",
+    theme: "陽氣為本",
+    text: "年四十，而陰氣自半也，起居衰矣；年五十，體重，耳目不聰明矣；年六十，陰痿，氣大衰，九竅不利，下虛上實，涕泣俱出矣。故曰：知之則強，不知則老。",
+    meaning: "人過了四十歲，體內的陰精就自然減半，起居體力開始下降；到了五十歲，身體容易覺得沉重，耳朵和眼睛不如年輕時靈敏；到了六十歲，元氣大衰，容易出現「下虛上實」（腳冷頭熱）的現象。懂得這個規律並提早保養的人就能強健，不懂得保養的人就會提早衰老。",
+    life: "中老年朋友常出現「上面上火、下面腳冷」的下虛上實現象，每天睡前溫水泡腳 15 分鐘，就能把虛火引回腳底溫暖全身！"
+  },
+  {
+    ref: "素問・靈蘭秘典論（十二官和諧）",
+    theme: "調神養心",
+    text: "凡此十二官者，不得相失也。故主明則下安，以此養生則壽，歿世不殆，以為天下則大昌。主不明則十二官危，使道閉塞而不通，形乃大傷。",
+    meaning: "人體內的心、肺、肝、脾、腎等十二個臟腑器官，就像一個國家的文武百官，彼此必須互相配合、不能失調。只要君主（心神）清明安定，全身器官就能順暢運作、健康長壽；如果心神混亂焦慮，經絡氣血就會閉塞不通，身體就會受到嚴重傷害。",
+    life: "心是全身的總指揮！遇到再急的事先讓自己冷靜三秒鐘，心不亂，全身氣血就不會亂。"
+  },
+  {
+    ref: "素問・六節藏象論（五臟之華）",
+    theme: "氣血養護",
+    text: "心者，生之本，神之變也，其華在面，其充在血脈……肺者，氣之本，魄之處也，其華在毛，其充在皮……腎者，主蟄，封藏之本，精之處也，其華在髮，其充在骨。",
+    meaning: "五臟的健康狀態會直接顯現在身體外表：心氣充足的人臉色紅潤有光澤（其華在面）；肺氣充足的人皮膚滋潤有彈性（其華在毛）；腎精充足的人頭髮烏黑濃密、骨骼強健（其華在髮，其充在骨）。",
+    life: "想氣色紅潤、頭髮烏黑、皮膚有光澤，不用只靠昂貴保養品，把心、肺、腎這三個內在根基養好，自然由內而外散發光彩！"
+  },
+  {
+    ref: "素問・五臟別論（六腑以通為用）",
+    theme: "飲食有節",
+    text: "夫胃、大腸、小腸、三焦、膀胱，此五者，天氣之所生也，其氣象天，故瀉而不藏，此受五臟濁氣，名曰傳化之府，此不能久留，輸瀉者也。",
+    meaning: "胃、大腸、小腸、膀胱等六腑器官，負責傳導消化食物與排出代謝廢物，它們的特性是「瀉而不藏」——必須保持暢通、不能讓廢物久留堆積在體內。",
+    life: "中醫常說「六腑以通為用」！每天養成定時排便、多喝溫開水、多吃高纖蔬菜的習慣，腸道通暢，全身就輕盈清爽。"
+  },
+  {
+    ref: "素問・異法方宜論（因地制宜）",
+    theme: "飲食有節",
+    text: "故聖人雜合以治，各得其所宜，故治所以異而病皆愈者，得病之情，知治之大體也。",
+    meaning: "不同地區的氣候水土與生活習慣不同，養生與調理方法也應該因地制宜、靈活搭配，才能發揮最好的效果。",
+    life: "台灣氣候偏溫暖潮濕，平時少吃甜膩油炸（以免生痰濕），偶爾煮點紅豆薏仁湯或四神湯健脾除濕，最適合本地體質。"
+  },
+  {
+    ref: "素問・脈要精微論（四診合參）",
+    theme: "氣血養護",
+    text: "夫精明五色者，氣之華也。赤欲如白裹朱，不欲如赭；白欲如鵝羽，不欲如鹽；青欲如蒼璧之澤，不欲如藍；黃欲如羅裹雄黃，不欲如黃土；黑欲如重漆色，不欲如地蒼。",
+    meaning: "臉上的氣色是體內五臟精氣的外在光華。健康的臉色應該是紅潤而有光澤的，就像白絲綢裡透出硃砂的柔和紅潤（明潤含蓄），而不是暗沉乾枯。",
+    life: "每天早上洗臉照照鏡子，看看自己的臉色與舌苔是否紅潤有神，這就是最直接的健康晴雨表。"
+  },
+  {
+    ref: "素問・脈要精微論（腰為腎之府）",
+    theme: "氣血養護",
+    text: "腰者，腎之府，轉搖不能，腎將憊矣。膝者，筋之府，屈伸不能，行則僂附，筋將憊矣。骨者，髓之府，不能久立，行則振掉，骨將憊矣。",
+    meaning: "腰部是腎臟所在的居所（腰者腎之府），如果腰部痠軟無法靈活轉動，說明腎氣已經疲憊；膝蓋是筋脈匯聚的地方，如果屈伸不靈活，說明筋脈需要保養；骨骼是骨髓的居所，站久了容易發抖無力，說明需要補養腎精與骨髓。",
+    life: "雙手搓熱後每天早晚按摩後腰（腎俞穴）50 下，並常做和緩的深蹲或散步，能強腰健膝、越走越有勁！"
+  },
+  {
+    ref: "素問・玉機真藏論（五實與五虛）",
+    theme: "飲食有節",
+    text: "漿粥入胃，泄注止，則虛者活；身汗得後利，則實者活。",
+    meaning: "在調理身體恢復元氣的過程中，只要病人還能喝得下溫熱的米湯稀粥、腸胃吸收恢復正常（漿粥入胃），生命就充滿生機與希望。",
+    life: "生病、胃口不好或體虛時，一碗熱騰騰的小米粥或白米粥加上表面那層濃稠「米油」，就是最溫和補氣的天然人參湯！"
+  },
+  {
+    ref: "素問・經脈別論（飲食精微輸布）",
+    theme: "飲食有節",
+    text: "食氣入胃，散精於肝，淫氣於筋。食氣入胃，濁氣歸心，淫精於脈……飲入於胃，遊溢精氣，上輸於脾，脾氣散精，上歸於肺，通調水道，下輸膀胱。",
+    meaning: "食物進入胃裡消化後，營養精微會分散輸送到肝臟滋養筋脈、輸送到心臟滋養血脈；喝進胃裡的水分，則需要依靠脾氣的運化轉輸到肺臟，再通調全身水道向下輸送到膀胱排出。",
+    life: "喝水也要講究方法：小口慢喝溫開水，讓脾胃有時間吸收運化；一口氣猛灌冰水反而容易積成水濕、覺得腹脹疲倦。"
+  },
+  {
+    ref: "素問・宣明五氣（五味所入）",
+    theme: "飲食有節",
+    text: "五味所入：酸入肝，辛入肺，苦入心，鹹入腎，甘入脾，是謂五入。",
+    meaning: "食物的五種味道各有對應滋養的臟腑：天然微酸的食物入肝，微辛辣的食物入肺，微苦的食物入心，微鹹的食物入腎，天然甘甜的食物入脾胃。",
+    life: "想保養哪個臟腑，就吃天然食材的原味：山藥紅棗甘甜養脾胃、桑椹烏梅微酸養肝、白蘿蔔生薑微辛宣肺，天然食材最和平！"
+  },
+  {
+    ref: "素問・宣明五氣（五臟所惡）",
+    theme: "起居有常",
+    text: "五臟所惡：心惡熱，肺惡寒，肝惡風，脾惡濕，腎惡燥。",
+    meaning: "五臟各有最害怕的環境氣候：心怕過熱煩躁，肺怕受寒吹冷氣，肝怕受風著涼，脾胃怕潮濕水氣，腎怕乾燥缺水。",
+    life: "記住五臟的喜好：夏天防暑靜心（護心）、秋冬護頸防寒（護肺）、春風不直吹頭頸（護肝）、少吃生冷除濕（護脾）、多喝溫水潤燥（護腎）。"
+  },
+  {
+    ref: "素問・寶命全形論（天覆地載）",
+    theme: "調神養心",
+    text: "天覆地載，萬物悉備，莫貴於人。",
+    meaning: "天在上方覆蓋，地在下方向承載，天地間萬物齊全，而其中最尊貴、最有靈性的就是「人」。",
+    life: "珍愛自己的生命與健康！你是天地間無比珍貴的存在，每天給自己一個微笑，好好吃飯、好好睡覺、好好愛自己。"
+  },
+  {
+    ref: "素問・八正神明論（順天時調氣血）",
+    theme: "起居有常",
+    text: "月始生，則血氣始精，衛氣始行；月郭滿，則血氣實，肌肉堅；月郭空，則肌肉減，經絡虛，衛氣去，形獨居。",
+    meaning: "人體的氣血就像大海的潮汐一樣跟著月亮盈虧變化：農曆初一新月時氣血開始生發；十五滿月時氣血最充實旺盛；月底無月時氣血相對收斂較弱。",
+    life: "農曆月底前後身體容易覺得微倦，那幾天特別適合早點睡覺、靜心休養、不安排過度勞累的行程。"
+  },
+  {
+    ref: "素問・至真要大論（謹察陰陽）",
+    theme: "治未病",
+    text: "謹察陰陽所在而調之，以平為期。",
+    meaning: "細心觀察身體陰陽氣血哪裡偏多、哪裡偏少，溫和地加以調節，最終的目標是讓身體恢復「平和平衡」的狀態（以平為期）。",
+    life: "養生不是追求極端，而是追求「剛剛好」的平衡——不餓不撐、不冷不熱、不急不躁，平和就是健康！"
+  },
+  {
+    ref: "素問・疏五過論（情志致病）",
+    theme: "情志調和",
+    text: "嘗貴後賤，雖不中邪，病從內生，名曰脫營。嘗富後貧，名曰失精，五氣留連，病有所併。",
+    meaning: "曾經地位尊貴後來失勢、或曾經富有後來生活變平淡的人，即使沒有感染外在風寒，也會因為內心長期落差、憂鬱懊惱而從內部生出疾病。",
+    life: "人生起落是常態，學會「拿得起、放得下」！過去的風光或遺憾都已翻篇，保持豁達開朗的心胸，才能健康長壽。"
+  },
+  {
+    ref: "靈樞・本神（養生順應）",
+    theme: "情志調和",
+    text: "是故怵惕思慮者則傷神，神傷則恐懼流淫而不止。因悲哀動中者，竭絕而失生。喜樂者，神憚散而不藏。愁憂者，氣閉塞而不行。盛怒者，迷惑而不治。恐懼者，神蕩憚而不收。",
+    meaning: "過度的驚惕與思慮會耗傷心神；過度悲哀會消耗生機；過度狂喜會讓心神渙散；整天發愁憂慮會讓胸口氣機鬱結不通；盛怒發火會讓人失去理智；過度恐懼會讓人心神動盪不安。",
+    life: "喜、怒、憂、思、悲、恐、驚「七情」適度是正常情感，過度就會傷身。遇到情緒波動時，做幾次深呼吸讓心神歸位。"
+  },
+  {
+    ref: "靈樞・天年（長壽秘訣）",
+    theme: "陽氣為本",
+    text: "黃帝曰：人之壽百歲而死，何以致之？岐伯曰：使道隧以長，基牆高以方，通調營衛，三部三里起，骨高肉滿，百歲乃得終。",
+    meaning: "黃帝問：「人能夠活到百歲才自然終老，是怎麼做到的？」岐伯回答：「天生經絡氣道通暢、骨骼方正厚實，加上後天懂得通調營血與衛氣（免疫力），保持肌肉飽滿、經絡不阻塞，就能健康活到百歲以上！」",
+    life: "經絡通則不痛，營衛調則百病不生！每天拍拍手臂大腿外側、散步半小時，就是最簡單的百歲養生操。"
+  },
+  {
+    ref: "靈樞・五味（五穀五畜果菜）",
+    theme: "飲食有節",
+    text: "穀不入，半日則氣衰，一日則氣少矣。",
+    meaning: "如果半天不吃五穀主食，人體的元氣就會減弱；如果一整天不吃主食，元氣就會明顯虧虛。",
+    life: "減肥或養生千萬不能完全不吃米飯麵食！每天適量吃點白米、糙米、地瓜或燕麥，脾胃有穀氣，精神才會好。"
+  },
+  {
+    ref: "靈樞・順氣一日分為四時（朝暮變化）",
+    theme: "起居有常",
+    text: "夫百病者，多以旦慧、晝安、夕加、夜甚，何也？岐伯曰：春生、夏長、秋收、冬藏，是氣之常也，人亦應之。以一日分為四時，朝則為春，日中為夏，日入為秋，夜半為冬。",
+    meaning: "一天 24 小時就像一個縮小的四季：早晨相當於春天（陽氣生發，人最有精神），中午相當於夏天（陽氣最盛），傍晚相當於秋天（陽氣收斂），半夜相當於冬天（陽氣閉藏，需要熟睡）。",
+    life: "把最重要的事情安排在上午精神最好的時候做，傍晚放慢腳步，半夜 11 點到凌晨 3 點務必熟睡，完美契合一日四季！"
+  },
+  {
+    ref: "靈樞・師傳（順應人情養生）",
+    theme: "情志調和",
+    text: "人之情，莫不惡死而樂生，告之以其敗，語之以其善，導之以其所便，開之以其所苦，雖有無道之人，惡有不聽者乎？",
+    meaning: "人之常情都是喜歡健康快樂、厭惡病痛的。勸導別人養生或改掉壞習慣時，要用溫和體貼的語氣指出利弊、教他方便做得到的方法、幫他解開眼前的困擾，這樣人人都會樂意接受。",
+    life: "關心家人健康時，用鼓勵和陪伴代替責備念叨！陪爸媽一起散步、一起喝杯好茶，比講十句大道理更有效。"
+  },
+  {
+    ref: "靈樞・決氣（精氣津液血脈）",
+    theme: "氣血養護",
+    text: "兩神相搏，合而成形，常先身生，是謂精。……上焦開發，宣五穀味，熏膚、充身、澤毛，若霧露之溉，是謂氣。",
+    meaning: "「精」是構成生命的原始物質；而「氣」則像清晨滋潤大地的霧露一樣，把食物的營養均勻輸送到全身皮膚、肌肉與毛髮，使人充滿生機與活力。",
+    life: "常做深呼吸、多到空氣清新的公園綠地走動，清新的自然之氣與飲食之氣結合，全身就會像被晨露滋潤一樣舒暢！"
+  },
+  {
+    ref: "靈樞・百病始生（風雨寒暑與喜怒）",
+    theme: "治未病",
+    text: "夫百病之始生也，皆生於風雨寒暑，清濕喜怒。喜怒不節則傷臟，風雨則傷上，清濕則傷下。",
+    meaning: "各種疾病的最初發生，都不外乎兩個原因：外在的風雨寒暑潮濕（外感六淫），以及內在的喜怒情緒失調（內傷七情）。情緒過度激烈會傷及內臟，風寒容易侵襲上半身，寒濕容易侵襲下半身。",
+    life: "出門注意頭頸保暖防風（護上），居家與雨天注意雙腳膝蓋乾燥溫暖（護下），心裡保持平靜愉悅（護內），健康就萬無一失！"
+  },
+  {
+    ref: "素問・上古天真論（處世心法）",
+    theme: "調神養心",
+    text: "是以志閑而少欲，心安而不懼，形勞而不倦，氣從以順，各從其欲，皆得所願。故美其食，任其服，樂其俗，高下不相慕，其民故曰樸。",
+    meaning: "心志悠閒少貪欲，內心安定不恐懼，身體適度活動而不至於過度勞倦，體內元氣自然順暢。對日常飯菜感到香甜，穿著合身舒適的衣服，安於平凡樸實的生活，不與人攀比高低，這就是最純真健康的人生境界。",
+    life: "不跟別人攀比、知足常樂、吃得香睡得穩，就是《黃帝內經》開給我們最珍貴的百歲長壽處方！"
+  }
+];
+
+/* 擴充 300 則《素問》《靈樞》全書各篇養生精粹（與上方 60 則合計整整 360 則不重複經典） */
+const NEIJING_EXTRA_300 = [
+  ["素問・上古天真論", "治未病", "今時之人不然也，以酒為漿，以妄為常，醉以入房，以欲竭其精，以耗散其真，不知持滿，不時御神，務快其心，逆於生樂，起居無節，故半百而衰也。", "現代人把酒當飲料喝、把荒唐放縱當成日常習慣，不知愛惜精氣神、不順應四時節制精神，只圖一時痛快、違背養生正道、作息毫無規律，所以剛過五十歲就衰老了。", "愛惜身體就像存錢，不熬夜透支、不酗酒暴食、起居有節制，過了五十歲依然神采奕奕！"],
+  ["素問・上古天真論", "調神養心", "夫上古聖人之教下也，皆謂之虛邪賊風，避之有時，恬惔虛無，真氣從之，精神內守，病安從來。", "上古有智慧的人教導世人：對於外在的風寒病邪要及時躲避保暖；對內保持心情清靜安詳，使真氣順暢運行、精神內守，疾病自然無從產生。", "外防風寒（隨身帶薄外套）、內守心神（少煩惱動怒），內外兼顧就是最高明的健康守護網。"],
+  ["素問・上古天真論", "調神養心", "黃帝曰：有其年已老而有子者，何也？岐伯曰：此其天壽過度，氣脈常通，而腎氣有餘也。", "黃帝問：「有些人年紀已經很大了，依然精力旺盛、生育能力強，是什麼原因？」岐伯回答：「這是因為他天生稟賦厚實、平日懂得保養讓氣血經脈常保暢通，所以腎氣充沛有餘。」", "「氣脈常通，腎氣有餘」是抗老核心！每天散步舒展讓經絡暢通、晚上早睡養腎，年齡只是數字。"],
+  ["素問・上古天真論", "調神養心", "余聞上古有真人者，提挈天地，把握陰陽，呼吸精氣，獨立守神，肌肉若一，故能壽敝天地，無有終時，此其道生。", "上古時代的「真人」順應天地規律、掌握陰陽變化，透過吐納呼吸吸取自然界清新之氣，保持精神專一平和、身心和諧統一，因此能夠健康長壽。", "每天早晨開窗做十次深長呼吸，把清新空氣吸進丹田，心無雜念，就能啟動身體的自我修復力。"],
+  ["素問・上古天真論", "起居有常", "其次有聖人者，處天地之和，從八風之理，適嗜欲於世俗之間，無恚嗔之心，行不欲離於世，被服章，舉不欲觀於俗，外不勞形於事，內無思想之患，以恬愉為務，以自得為功。", "次一等的「聖人」生活在天地和諧之中，順應四面八方季節風向的變化，在日常生活中適度節制慾望、不發怒生氣；外在不過度為瑣事操勞身體，內心沒有憂慮牽掛，把安詳喜樂當作日常功課。", "「外不勞形，內無憂患，以恬愉為務」——做事量力而為、心裡不裝事，每天快快樂樂就是真聖人！"],
+  ["素問・四氣調神大論", "順應四時", "夫四時陰陽者，萬物之根本也。所以聖人春夏養陽，秋冬養陰，以從其根，故與萬物沉浮於生長之門。", "春夏秋冬四季的陰陽變化，是萬物生長收藏的根本。因此懂得養生的人在春夏季節順勢扶助陽氣生發，在秋冬季節順勢滋養陰精閉藏，從根本上與自然界同頻共振。", "「春夏養陽，秋冬養陰」：春夏多戶外活動曬太陽，秋冬多吃滋潤溫補食物並早睡養精。"],
+  ["素問・四氣調神大論", "治未病", "逆之則災害生，從之則苛疾不起，是謂得道。道者，聖人行之，愚者佩之。", "違背四季自然規律就會招來疾病災害，順應四季自然規律就不會生重病，這就叫做掌握了養生大道。有智慧的人會在日常生活中切實執行，糊塗的人卻只是嘴上佩服而不行動。", "養生之道重在「每天做到」——從今晚早睡半小時、明天早晨喝一杯溫開水開始實踐吧！"],
+  ["素問・生氣通天論", "陽氣為本", "夫自古通天者，生之本，本於陰陽。天地之間，六合之內，其氣九州、九竅、五臟、十二節，皆通乎天氣。", "自古以來人與自然界息息相通，生命的根本在於陰陽平衡。人體的五臟六腑、耳目口鼻九竅與全身關節，都與自然界的氣候變化緊密相連。", "天氣轉涼或下雨前關節容易微痠，正是人體與自然相通的信號，提早穿暖熱敷就能輕鬆化解。"],
+  ["素問・生氣通天論", "陽氣為本", "故陽氣者，一日而主外，平旦人氣生，日中而陽氣隆，日西而陽氣已虛，氣門乃閉。", "人體的陽氣白天主要運行在體表保護身體：清晨太陽出來時陽氣生發，中午最旺盛，太陽西下時陽氣逐漸減弱、毛孔閉合。", "清晨醒來先在床上伸展手腳再起身，中午適度小憩 20 分鐘，傍晚天黑後減少吹風受涼。"],
+  ["素問・生氣通天論", "起居有常", "故風者，百病之始也。清靜則肉腠閉拒，雖有大風苛毒，弗之能害，此因時之序也。", "風邪常常是各種外感疾病的開端（風為百病之長）。只要我們內心清靜、作息順時，皮膚毛孔就能緊密固護體表，即使遇到強風寒氣也無法傷害身體。", "流汗後千萬別立刻對著冷氣或電風扇直吹，先擦乾汗水換上乾爽衣物，就能把「風邪」擋在門外。"],
+  ["素問・生氣通天論", "飲食有節", "高梁之變，足生大丁，受如持虛。", "如果整天大魚大肉、吃太多肥甘厚膩的食物，體內就容易積聚濕熱毒素，長出瘡癤或引發代謝負擔，就像拿著空容器接滿濁物一樣容易生病。", "平日三餐多吃清淡蔬果與五穀，大魚大肉偶爾淺嘗即可，腸胃清爽、血管乾淨，人也更有精神。"],
+  ["素問・生氣通天論", "氣血養護", "陽氣者，精則養神，柔則養筋。", "充足而柔和的陽氣有兩大妙用：它的精微部分能夠滋養心神，使人頭腦清明、精神飽滿；它的溫煦部分能夠滋養筋脈，使手腳關節柔軟靈活。", "早上起來拍拍肩頸、轉轉手腕腳踝，讓陽氣流通全身，就能「精則養神，柔則養筋」！"],
+  ["素問・生氣通天論", "飲食有節", "味過於苦，脾氣不濡，胃氣乃厚；味過於辛，筋脈沮弛，精神乃央。是故謹和五味，骨正筋柔，氣血以流，腠理以密，如是則骨氣以精。", "吃得太苦會讓脾胃津液乾燥、消化變慢；吃得太辛辣刺激會讓筋脈鬆弛、耗散精神。因此謹慎調和酸苦甘辛鹹五味、不過度偏食，就能骨骼端正、筋脈柔軟、氣血暢通、抵抗力強。", "愛吃辣或愛喝濃苦茶的朋友記得適可而止，五味均衡不過量，才能骨正筋柔、氣血長流。"],
+  ["素問・金匱真言論", "順應四時", "東風生於春，病在肝，俞在頸項；南風生於夏，病在心，俞在胸脅；西風生於秋，病在肺，俞在肩背；北風生於冬，病在腎，俞在腰股；中央為土，病在脾，俞在脊。", "四季風向與五臟及身體部位相互對應：春風容易影響肝與頸項，夏風影響心與胸脅，秋風影響肺與肩背，冬風影響腎與腰腿，長夏濕氣影響脾與脊背。", "春天護脖子、秋天護肩背、冬天護腰腿、梅雨季護脾胃，跟著季節重點保暖，小毛病自然不找上門。"],
+  ["素問・金匱真言論", "陽氣為本", "故背為陽，陽中之陽，心也；背為陽，陽中之陰，肺也；腹為陰，陰中之陰，腎也；腹為陰，陰中之陽，肝也；腹為陰，陰中之至陰，脾也。", "人體背部屬於陽氣匯聚之處（心與肺居於上焦背部），腹部屬於陰精滋養之處（肝、脾、腎居於下焦腹部）。", "背部最怕受寒！冬天穿件保暖背心、晴天多曬曬後背，就能直接為心肺與全身補充溫暖陽氣。"],
+  ["素問・金匱真言論", "順應四時", "故善為脈者，謹察五臟六腑，一逆一從，陰陽表裡，雌雄之紀，藏之心意，合心於精。", "高明的醫者與養生家，會細心體察五臟六腑的順逆變化與陰陽表裡規律，把這些自然法則牢記在心、融會貫通。", "多傾聽自己身體的聲音——口乾、疲倦、腹脹或怕冷都是身體在跟你說話，及時調整飲食作息就是最好的自我照顧。"],
+  ["素問・陰陽應象大論", "治未病", "清陽為天，濁陰為地；地氣上為雲，天氣下為雨；雨出地氣，雲出天氣。故清陽出上竅，濁陰出下竅；清陽發腠理，濁陰走五臟；清陽實四肢，濁陰歸六腑。", "自然界清輕之氣上升成天，重濁之氣下降成地，雲雨上下循環；人體也是如此，清陽之氣上升滋養耳目口鼻與四肢肌膚，重濁代謝物則透過六腑向下排出。", "保持「清陽上升、濁陰下降」的秘訣就是：頭腦保持冷靜清涼、雙腳保持溫暖通暢、每天順暢排便。"],
+  ["素問・陰陽應象大論", "飲食有節", "水火者，陰陽之徵兆也；陰陽者，萬物之能始也。故曰：陰在內，陽之守也；陽在外，陰之使也。", "水與火是陰陽最直觀的象徵：陰精守在體內作為陽氣的物質基礎，陽氣運行在體表作為陰精的衛士，兩者相互依存、缺一不可。", "滋陰（喝溫水、早睡覺）與扶陽（曬太陽、適度運動）就像車子的兩個輪子，同時兼顧才能跑得又穩又遠。"],
+  ["素問・陰陽應象大論", "順應四時", "天不足西北，故西北方陰也，而人右耳目不如左明也；地不滿東南，故東南方陽也，而人左手足不如右強也。", "自然界西北方地勢高而氣候偏寒涼，東南方地勢低而氣候偏溫潤，人體左右兩側的感官與手足力量也呈現微妙的自然不對稱與互補。", "左右手腳輪流活動鍛鍊（例如左手刷牙、雙側輪流伸展），能促進左右腦與全身陰陽氣血平衡。"],
+  ["素問・陰陽應象大論", "情志調和", "人有五臟化五氣，以生喜怒悲憂恐。故喜怒傷氣，寒暑傷形。暴怒傷陰，暴喜傷陽。", "人的五臟化生出五種基本情志：喜、怒、悲、憂、恐。過度的喜怒情緒會直接耗傷體內元氣，外在的嚴寒酷暑會傷害身體形體；突然大怒會耗傷陰血，突然狂喜會渙散陽氣。", "無論遇到天大的好事或煩心事，都讓心情保持「微喜不狂、微憂不怒」的平和狀態，最能護住五臟元氣。"],
+  ["素問・陰陽應象大論", "治未病", "善診者，察色按脈，先別陰陽；審清濁，而知部分；視喘息，聽音聲，而知所苦。", "善於觀察健康的人，看臉色、摸脈搏時首先分辨陰陽虛實，觀察氣色明暗與呼吸聲音，就能在早期察覺身體哪裡需要調養。", "平時說話聲音洪亮有底氣代表肺氣足；若講沒幾句話就氣短聲音小，記得多休息、吃點山藥百合補氣潤肺。"],
+  ["素問・陰陽應象大論", "治未病", "故善用針者，從陰引陽，從陽引陰，以右治左，以左治右，以我知彼，以表知裡，以觀過與不及之理，見微得過，用之不殆。", "高明的調理方法講究整體聯動：從陰分引導陽氣，從陽分調節陰精，左邊不適可以從右邊穴位疏通，見微知著、及早糾偏，就不會出現大問題。", "肩膀或腰腿單側痠痛時，除了熱敷患處，活動並按摩對側對稱部位（左右互調），往往能更快舒緩緊繃！"],
+  ["素問・陰陽離合論", "陽氣為本", "陰陽者，數之可十，推之可百，數之可千，推之可萬，萬之大，不可勝數，然其要一也。", "陰陽的變化細分起來可以推演到成千上萬種現象，但歸根結底的核心只有一個——「動態平衡與和諧」。", "養生不用背誦複雜口訣，只要記住「平衡」二字：吃多了就多走動、累了就多休息、冷了就加衣，就是大道至簡。"],
+  ["素問・六節藏象論", "順應四時", "天食人以五氣，地食人以五味。五氣入鼻，藏於心肺，上使五色修明，音聲能彰；五味入口，藏於腸胃，味有所藏，以養五氣，氣和而生，津液相成，神乃自生。", "上天用大自然清新的空氣滋養人類，大地用五穀蔬果的五味滋養人類。清新空氣從鼻子吸入滋養心肺，使人氣色明亮、聲音宏亮；食物營養進入腸胃滋養五臟，氣血和諧就會產生精神活力。", "每天做到兩件事：呼吸戶外新鮮空氣（「天食人以五氣」）＋ 吃天然原形食物（「地食人以五味」），身心自然神采奕奕！"],
+  ["素問・六節藏象論", "氣血養護", "肝者，罷極之本，魂之居也，其華在爪，其充在筋，以生血氣。", "肝臟是人體耐受疲勞的根本（罷極之本），它的健康狀態表現在指甲的光澤與韌度上（其華在爪），負責滋養全身筋脈與生發血氣。", "如果最近指甲容易斷裂、抽筋或容易疲倦，提醒自己該少熬夜、多吃深綠色蔬菜與紅棗枸杞養肝血囉！"],
+  ["素問・六節藏象論", "氣血養護", "脾、胃、大腸、小腸、三焦、膀胱者，倉廩之本，營之居也，名曰器，能化糟粕，轉味而入出者也，其華在唇四白，其充在肌。", "脾胃與腸道是人體營養倉庫的根本，健康狀態會直接反映在嘴唇的紅潤度與肌肉的緊實度上（其華在唇，其充在肌）。", "嘴唇紅潤有光澤說明脾胃氣血充足！多吃小米、南瓜、山藥等黃色食物健脾，嘴唇自然水潤好氣色。"],
+  ["素問・六節藏象論", "氣血養護", "凡十一臟，取決於膽也。", "人體五臟六腑共十一個臟器的功能協調與生發之氣，都取決於少陽膽氣的升發與決斷力。", "晚上 11 點到凌晨 1 點是「膽經」當令修復的黃金時間，此時熟睡能讓全身氣機順暢、白天頭腦清晰果斷！"],
+  ["素問・五臟生成", "飲食有節", "心欲苦，肺欲辛，肝欲酸，脾欲甘，腎欲鹹，此五味之所合也。", "五臟各有天然偏愛的味道：心喜天然微苦，肺喜微辛，肝喜微酸，脾喜微甘，腎喜微鹹，這就是五味與五臟的天然契合。", "順應天然口味（如苦瓜清心、生薑宣肺、烏梅生津、南瓜健脾），但切記「適量即補，過量則傷」。"],
+  ["素問・五臟生成", "飲食有節", "多食鹹，則脈凝泣而變色；多食苦，則皮槁而毛拔；多食辛，則筋急而爪枯；多食酸，則肉胝䐢而唇揭；多食甘，則骨痛而髮落，此五味之所傷也。", "任何一種味道吃得太過頭都會反過來傷身：吃太鹹會讓血脈凝滯、臉色暗沉；吃太苦會讓皮膚乾燥；吃太辣會讓筋脈緊繃；吃太酸會讓嘴唇乾裂；吃太甜會影響骨骼與頭髮健康。", "重鹹與高糖是現代人兩大健康隱形殺手，烹調時少放一點鹽和糖，多品嚐食材本身的清甜原味！"],
+  ["素問・五臟別論", "治未病", "拘於鬼神者，不可與言至德；惡於針石者，不可與言至巧。病不許治者，病必不治，治之無功矣。", "如果一個人迷信偏方、抗拒正規醫療調理，或者自己完全不配合健康生活習慣，再高明的醫師也很難幫他恢復健康。", "相信科學與正統中醫養生智慧，生病及時就醫、平日積極配合良好作息，健康的主動權就握在自己手裡！"],
+  ["素問・異法方宜論", "氣血養護", "中央者，其地平以濕，天地所以生萬物也眾，其民食雜而不勞，故其病多痿厥寒熱，其治宜導引按蹻。", "居住在平坦潮濕地區、日常飲食豐富但活動量較少的人，容易出現四肢無力或氣血循環不良，最適合用「導引按蹻」（伸展體操、氣功與經絡按摩）來調理。", "久坐少動時，做做八段錦、太極拳或按壓足三里、合谷穴，就是最道地的「導引按蹻」通絡法！"],
+  ["素問・湯液醪醴論", "治未病", "形弊血盡而功不立者何？岐伯曰：神不使也。", "為什麼有些調理方法明明對症卻見效慢？岐伯點出關鍵：「神不使也」——因為病人內心的精神意志沒有調動起來配合。", "每天早上對鏡子給自己一個燦爛微笑、充滿信心迎接新的一天，你的「神」振作了，全身氣血都會跟著動起來！"],
+  ["素問・脈要精微論", "順應四時", "春日浮，如魚之遊在波；夏日在膚，泛泛乎萬物有餘；秋日下膚，蟄蟲將去；冬日在骨，蟄蟲周密，君子居室。", "人體脈象就像大自然的生物一樣跟著四季升降：春天脈氣上浮如魚遊水波，夏天旺盛於體表，秋天開始向內收斂，冬天則深深潛藏在骨骼深處休養生息。", "冬天就像冬眠的動物一樣要懂得「藏」，減少無謂的應酬奔波，在家泡茶看書、安靜養神最符合天時。"],
+  ["素問・脈要精微論", "氣血養護", "頭者，精明之府，頭傾視深，精神將奪矣。背者，胸中之府，背曲肩隨，府將壞矣。", "頭部是全身精氣與神明匯聚的府邸，如果總是低頭垂喪、眼神無光，說明精神元氣耗損了；背部是胸肺心氣的依托，如果總是駝背聳肩，胸肺氣機就會受阻。", "抬頭挺胸、眼神明亮、肩膀自然下沉放鬆！端正的坐姿與站姿，能讓胸肺呼吸順暢、精神立刻提振。"],
+  ["素問・脈要精微論", "治未病", "言善於始者，必善於終。故可與言至道矣。", "談論醫理與養生能從源頭說清楚的人，也一定能貫徹始終看到結果，這樣才算真正掌握了養生大道。", "養生不怕慢，只怕斷！選一兩個最喜歡的小習慣（如每天快走 20 分鐘、睡前泡腳），持之以恆就是贏家。"],
+  ["素問・平人氣象論", "起居有常", "人一呼脈再動，一吸脈再動，呼吸定息，脈五動，閏以太息，命曰平人。平人者，不病也。", "健康人的呼吸與心跳有著和諧的節奏：一呼一吸之間脈搏跳動四到五次，呼吸平穩從容，這就是沒有疾病的「平人」。", "覺得心慌緊張時，把呼吸放慢到「吸氣 4 秒、吐氣 6 秒」，心跳很快就會跟著平穩下來。"],
+  ["素問・玉機真藏論", "治未病", "五臟受氣於其所生，傳之於其所勝，氣舍於其所生，死於其所不勝。", "五臟之間有著五行相生相剋的緊密聯繫（肝生心、心生脾、脾生肺、肺生腎、腎生肝），一個臟腑功能失調，久了也會連帶影響其他臟腑。", "五臟是一家人！例如肝氣鬱結（常生悶氣）常常會影響脾胃消化（肝木剋脾土），保持好心情就是在保護腸胃。"],
+  ["素問・玉機真藏論", "飲食有節", "形氣相得，謂之可治；色澤以浮，謂之易已；脈從四時，謂之可治；脈弱以滑，是有胃氣，命曰易治。", "身體形體與元氣相稱、臉色潤澤、脈象柔和流利且保有「胃氣」（食慾與消化正常），都是身體恢復力極佳的吉兆。", "生病或疲倦時只要「吃得下、睡得著、臉色有光澤」，就代表體內正氣充足，很快就能元氣滿滿！"],
+  ["素問・三部九候論", "治未病", "必先度其形之肥瘦，以調其氣之虛實，實則瀉之，虛則補之。必先去其血脈而後調之，無問其病，以平為期。", "調理身體必須先看個人體質的胖瘦與氣血虛實：多餘淤塞的要疏通（實則瀉之），虧虛不足的要溫補（虛則補之），最終讓身體回到平和平衡。", "每個人體質不同，別人吃有效的補品不一定適合你；了解自己是偏怕冷（陽虛）還是偏燥熱（陰虛），再對症飲食最聰明。"],
+  ["素問・經脈別論", "起居有常", "故春秋冬夏，四時陰陽，生病起於過用，此為常也。", "無論春夏秋冬哪個季節，人生病最常見的原因就是兩個字——「過用」（過度使用身體、過度勞累、過度飲食或過度情緒消耗）。", "「生病起於過用」！眼睛看累了就閉目養神、腳走痠了就坐下休息、話說多了就喝水靜默，懂得適可而止就不會過勞。"],
+  ["素問・經脈別論", "氣血養護", "驚而奪精，汗出於心；持重遠行，汗出於腎；疾走恐懼，汗出於肝；搖體勞苦，汗出於脾；飲食飽甚，汗出於胃。", "不同原因引起的流汗其實來自不同臟腑的反應：受驚嚇冒冷汗與心有關，背重物遠行流汗與腎有關，吃太飽額頭冒汗與胃有關。", "平時運動流微汗能排毒通絡，但若沒運動卻無故冒冷汗或吃飯大汗淋漓，提醒自己要多休息調養氣血囉。"],
+  ["素問・宣明五氣", "起居有常", "五臟化液：心為汗，肺為涕，肝為淚，脾為涎，腎為唾，是謂五液。", "五臟各對應一種體液：汗為心之液，鼻涕為肺之液，眼淚為肝之液，口水清涎為脾之液，唾沫為腎之液。", "「汗為心之液」，大汗淋漓會耗傷心氣；運動時達到「全身微微出汗、身體暖洋洋」的程度最養心！"],
+  ["素問・宣明五氣", "調神養心", "五臟所藏：心藏神，肺藏魄，肝藏魂，脾藏意，腎藏志，是謂五臟所藏。", "五臟各自珍藏著精神活動的寶藏：心藏神明、肺藏氣魄、肝藏魂靈、脾藏意念思考、腎藏志向毅力。", "五臟健康，人就會神明清晰、氣魄足、思維敏捷、有毅力！養身就是養心，身心原本就是一體。"],
+  ["素問・寶命全形論", "陽氣為本", "木得金而伐，火得水而滅，土得木而達，金得火而缺，水得土而絕，萬物盡然，不可勝竭。", "五行之間相生相剋、彼此制約，就像木頭遇水成長、樹木疏通泥土一樣，世間萬物都在這種相互平衡中生生不息。", "脾胃（土）脹氣不順時，疏肝理氣（木）就能讓脾胃通達（「土得木而達」），散步吹吹風、按揉太衝穴超有效！"],
+  ["素問・八正神明論", "治未病", "上工救其萌芽，必先見三部九候之氣，盡調不敗而救之，故曰上工。下工救其已成，救其已敗。", "最高明的醫師在疾病剛剛露出小萌芽時就及時調理化解（上工救其萌芽），平庸的醫師則等到病勢已經形成、臟腑受損才去搶救。", "感覺喉嚨微微乾癢時趕緊多喝溫水早睡覺，這就是「救其萌芽」，把感冒消滅在搖籃裡！"],
+  ["素問・離合真邪論", "氣血養護", "夫聖人之起度數，必應於天地，故天有宿度，地有經水，人有經脈。", "大自然天上有星宿運行的軌道，地上有長江黃河等水系灌溉大地，人體內則有十二經脈輸送氣血滋養全身。", "經絡就像身體裡的河流，河流暢通土地就肥沃！每天拍打手臂內外側與膽經、胃經，讓氣血河流暢通無阻。"],
+  ["素問・通評虛實論", "治未病", "邪氣盛則實，精氣奪則虛。", "中醫辨證最核心的八字原則：「邪氣盛則實，精氣奪則虛」——病邪旺盛積聚叫做「實證」（需要疏通排出），身體正氣精血虧損叫做「虛證」（需要溫和補養）。", "大魚大肉後腹脹便祕是「實」，適合多吃白蘿蔔、山楂消食導滯；熬夜過勞後頭暈乏力是「虛」，適合喝雞湯、吃山藥補氣。"],
+  ["素問・太陰陽明論", "氣血養護", "脾病而四肢不用，何也？岐伯曰：四肢皆稟氣於胃，而不得至經，必因於脾，乃得稟也。", "為什麼脾胃不好的人容易覺得手腳無力、四肢沉重？岐伯解釋：「四肢的力量都來源於胃裡的食物營養，而且必須靠脾氣的輸送才能到達手腳。」", "中醫說「脾主四肢肌肉」！想讓腿腳有勁、走路輕快，先把脾胃顧好，少吃冰品甜食、多吃溫熱五穀。"],
+  ["素問・太陰陽明論", "起居有常", "陽道實，陰道虛。故犯賊風虛邪者，陽受之；食飲不節，起居不時者，陰受之。", "外在的風寒病邪最容易侵犯體表的陽經，而飲食沒有節制、作息沒有規律，則會直接消耗體內的五臟陰精。", "風吹著涼多半是小感冒，但長期熬夜與暴飲暴食會傷及五臟根本，規律作息與節制飲食才是長壽鐵律。"],
+  ["素問・陽明脈解", "起居有常", "四肢者，諸陽之本也。陽盛則四肢實，實則能登高也。", "人的雙手雙腳是全身陽氣匯聚展現的地方，陽氣充足時四肢就充滿力量，爬山登高都覺得輕鬆自在。", "俗話說「人老腿先老」，每天快走 30 分鐘鍛鍊下肢肌力，就是在幫全身儲存寶貴的陽氣！"],
+  ["素問・熱論", "治未病", "凡病傷寒而成溫者，先夏至日者為病溫，後夏至日者為病暑，暑當與汗皆出，勿止。", "夏天受暑熱時，適當讓身體隨著汗液把暑氣散發出來，不要一進屋就立刻吹強冷氣把毛孔硬生生關住。", "盛夏從戶外進冷氣房前，先在陰涼處擦乾汗水、喝口溫水，等呼吸平穩再吹冷氣，才不會把暑熱悶在體內。"],
+  ["素問・評熱病論", "飲食有節", "五穀之精液和合而為膏者，內滲入於骨空，補益腦髓，而下流於陰股。", "五穀雜糧消化後產生的營養精華，能夠滲入骨骼縫隙之中，滋養腦髓與脊髓，使人記憶力好、筋骨強健。", "老人家常說「吃飯皇帝大」，一碗熱騰騰的五穀米飯就是補益腦髓與精氣最天然的珍寶！"],
+  ["素問・逆調論", "起居有常", "腎者水臟，主津液，主臥與喘也。", "腎臟主掌全身水液代謝與納氣歸元，與睡眠安穩和呼吸深沉息息相關。", "睡前揉揉腳底湧泉穴 100 下，能交通心腎、引火歸元，幫助快速入眠、一覺到天亮！"],
+  ["素問・痺論", "陽氣為本", "風寒濕三氣雜至，合而為痺也。其風氣勝者為行痺，寒氣勝者為痛痺，濕氣勝者為著痺也。", "風、寒、濕三種邪氣夾雜侵襲關節經絡，就會形成關節痠痛麻木（痺證）：風氣偏重則疼痛到處跑，寒氣偏重則劇烈冷痛，濕氣偏重則關節沉重腫脹。", "下雨天或變天前關節容易痠痛的朋友，平時注意膝蓋與肩膀保暖，煮點生薑紅棗茶或薏仁紅豆湯驅寒除濕很有效。"],
+  ["素問・痿論", "氣血養護", "治痿者獨取陽明。陽明者，五臟六腑之海，主潤宗筋，宗筋主束骨而利機關也。", "想讓全身筋骨強健、走路有力不軟腳，調理的關鍵在於「足陽明胃經」——因為胃是五臟六腑營養的大海，負責滋潤全身筋脈關節。", "每天早晚用空心拳輕敲大腿前側的「胃經」（從大腿根部敲到膝蓋下方的足三里），腿腳會越來越有力量！"],
+  ["素問・調經論", "氣血養護", "五臟之道，皆出於經隧，以行血氣，血氣不和，百病乃變化而生，是故守經隧焉。", "五臟六腑的營養與能量都必須透過經絡通道來運送氣血；一旦氣血不和諧暢通，各種毛病就會隨之產生，所以養生重在疏通經絡。", "每天花 5 分鐘伸懶腰、轉腰腹、拍打腋窩與肘窩，就是最簡單的全身經絡大掃除！"],
+  ["素問・調經論", "調神養心", "神有餘則笑不休，神不足則悲。", "心神過度興奮有餘時會笑個不停，心神虧虛不足時則容易感到莫名悲傷低落。", "情緒低落愛嘆氣時，往往是心氣與陽氣稍微不足了，曬曬太陽、吃點桂圓紅棗茶，心情很快就會開朗起來。"],
+  ["素問・調經論", "起居有常", "形有餘則腹脹，涇溲不利，不足則四肢不用。", "吃太多營養過剩堆積時容易腹脹、大小便不暢；營養與運動不足時則容易四肢無力。", "吃得營養更要動得勤快！飯後散步 15 分鐘（「飯後百步走，活到九十九」），幫助腸胃消化又不積食。"],
+  ["素問・標本病傳論", "治未病", "知標本者，萬舉萬當；不知標本，是謂妄行。", "懂得分辨事情輕重緩急與「治標、治本」的人，處理問題就能萬無一失；分不清標本的人則容易盲目亂忙。", "急性發燒或劇痛時先「治標」緩解不適，平時沒病時透過飲食作息「治本」強健體質，標本兼顧最安心。"],
+  ["素問・至真要大論", "飲食有節", "五味入胃，各歸所喜，故酸先入肝，苦先入心，甘先入脾，辛先入肺，鹹先入腎，久而增氣，物化之常也。氣增而久，夭之由也。", "食物五味進入胃裡各有歸屬，但如果長期偏愛某一種重口味，就會造成該臟腑氣機偏勝失衡，反而危害健康。", "酸甜苦辣鹹樣樣都要吃一點、樣樣都不要吃過量，「味淡而和」才是長壽飲食的最高境界。"],
+  ["素問・疏五過論", "調神養心", "聖人之治病也，必知天地陰陽，四時經紀，五臟六腑，雌雄表裡，刺灸砭石，毒藥所主，從容人事，以明經道，貴賤貧富，各異品理，問年少長，勇怯之理，審於部分，知病本始，八正九候，診必副矣。", "高明的醫者看病不僅看生理指標，還會體察每個人的生活環境、家庭壓力、性格勇怯與年齡差異，全方位找出病因根本。", "身體不舒服時，除了看醫生，也別忘了問問自己：最近是不是心裡有壓力、太替家人操心了？放寬心就是最好的藥。"],
+  ["素問・徵四失論", "調神養心", "診病不問其始，憂患飲食之失節，起居之過度，或傷於毒，不先言此，卒持寸口，何病能中？", "了解健康問題時，一定要先問清楚源頭：是不是最近有憂愁煩惱、飲食失調或作息過度勞累？這些生活細節才是健康的真正源頭。", "把每天的「心情、飲食、睡眠」照顧好，就等於把 90% 的健康問題擋在門外！"],
+  ["素問・著至教論", "調神養心", "三陽獨至者，是三陽並至，並至如風雨，上為巔疾，下為漏病。", "當體內陽氣過度亢盛衝向頭頂時，就像狂風暴雨一樣，容易引起頭暈頭痛、血壓波動或心煩失眠。", "感覺頭脹臉紅、火氣往上衝時，趕緊坐下來閉目深呼吸，用溫水泡泡腳把火氣往下引，立刻就舒服許多。"],
+  ["素問・示從容論", "智慧引導", "夫聖人之治病，循法守度，援物比類，化之冥冥，循上及下，何必守經。", "真正有智慧的養生與醫理，懂得觸類旁通、觀察自然萬物的共通規律，不死板教條，而是靈活運用在日常生活中。", "就像大自然需要陽光、空氣、清水與四季更替，我們的身心也需要適度的運動、深呼吸、溫開水與規律休息。"],
+  ["素問・方盛衰論", "起居有常", "是以聖人持診之道，先後陰陽而持之，奇恆之勢，乃六十首，診合微之事，追陰陽之變，章五中之情。", "觀察身心變化要細微體察五臟的喜惡與陰陽的微妙消長，才能在細微處守護健康。", "每天早晨醒來花十秒鐘感受一下自己的精神、胃口與體溫，學會當自己最貼心的「健康管家」。"],
+  ["素問・解精微論", "調神養心", "夫心者，五臟之專精也，目者，其竅也，華色者，其榮也。是以人有德也，則氣和於目；有亡，憂知於色。", "心是五臟精神的凝聚所在，眼睛則是心神的窗戶，臉色是氣血的榮華。一個人內心有修養、心平氣和，眼神就會清澈溫柔。", "「相由心生，目為心竅。」常懷感恩與歡喜心，眼神自然明亮有神、容光煥發！"],
+  ["靈樞・九針十二原", "治未病", "粗守形，上守神。", "普通的醫者只盯著表面的形體症狀看（粗守形），最高明的醫者則懂得守護並調動人的「精神元氣」（上守神）。", "不管遇到什麼健康小狀況，先穩住自己的「神」——不恐慌、保持樂觀希望，身體的自癒力就會發揮最大威力！"],
+  ["靈樞・邪氣臟腑病形", "飲食有節", "形寒寒飲則傷肺，以其兩寒相感，中外皆傷，故氣逆而上行。", "身體外面吹風受寒，再加上嘴裡喝冰冷飲料（形寒寒飲），內外兩股寒氣夾擊，最容易傷害嬌嫩的肺臟，引起咳嗽氣喘！", "肺是「嬌臟」，最怕冷！少喝冰水冷飲、天涼加件背心護住胸背，就是保護肺氣與呼吸道的黃金法則。"],
+  ["靈樞・壽夭剛柔", "陽氣為本", "人之生也，有剛有柔，有弱有強，有短有長，有陰有陽。", "每個人天生體質不同，有的偏剛強壯實、有的偏柔和細膩，養生應該順應自己的天生體質來調整節奏。", "不要盲目跟風別人的高強度運動或節食法，找到讓自己做完後「精神更好、睡得更香」的運動量就是最適合你的！"],
+  ["靈樞・本輸", "氣血養護", "肺合大腸，大腸者，傳道之府；心合小腸，小腸者，受盛之府；肝合膽，膽者，中精之府；脾合胃，胃者，五穀之府；腎合膀胱，膀胱者，津液之府也。", "五臟與六腑兩兩互為表裡、彼此照應：肺與大腸相通，心與小腸相通，肝與膽相通，脾與胃相通，腎與膀胱相通。", "排便不順時除了多吃蔬果，做做深呼吸擴胸運動（宣發肺氣）也能幫助大腸蠕動，這就是「肺與大腸相表裡」的妙用！"],
+  ["靈樞・經脈", "氣血養護", "經脈者，所以能決死生，處百病，調虛實，不可不通。", "經絡是運行氣血、溝通五臟六腑與四肢百骸的生命線，無論保健還是調理，核心原則就是四個字——「不可不通」。", "痛則不通，通則不痛！每天早晚梳頭 50 下、搓熱雙手按摩臉部與耳朵，就能疏通全身重要經絡。"],
+  ["靈樞・經別", "氣血養護", "夫十二經脈者，人之所以生，病之所以成，人之所以治，病之所以起，學之所始，工之所止也。", "十二經脈貫穿全身上下內外，把人體緊密連結成一個有機整體，是養生保健與預防疾病的根本軌道。", "每天花 3 分鐘踮踮腳跟（刺激足三陰與足三陽經脈），能促進下肢氣血回流、強腎健脾又防頭暈！"],
+  ["靈樞・經水", "順應四時", "經脈十二者，外合於十二經水，而內屬於五臟六腑。", "人體內的十二條正經，就像大地上長江、黃河等十二條大河一樣，外應自然水系、內連五臟六腑。", "每天喝足溫開水（約 1500～2000 毫升，小口慢飲），就像為體內的十二條大河注入清澈活水，循環自然順暢。"],
+  ["靈樞・經筋", "氣血養護", "經筋之病，寒則反折筋急，熱則筋弛縱不收。", "筋脈關節遇到寒冷就會緊繃抽筋、活動不靈活；得到溫暖則舒展柔和。", "早上起床或冷氣房久坐後，先轉轉脖子、伸展手臂與小腿筋脈，讓筋骨暖起來再走動，能大大減少拉傷與抽筋。"],
+  ["靈樞・骨度", "氣血養護", "先立其年，以知其時，時高時下，氣亂四時，則無以知經脈之逆順。", "觀察身體必須結合年齡階段與四季時令，順應生命不同時期的自然節律。", "年輕時重在鍛鍊體魄，中年重在疏肝減壓，銀髮時期重在養腎健脾與心境平和，每個年齡都能活出最美的健康狀態。"],
+  ["靈樞・五十營", "氣血養護", "人經脈上下左右前後二十八脈，周身十六丈二尺，以應二十八宿，漏水下百刻，以分晝夜。", "人體全身經脈總長約十六丈二尺，氣血在經脈中晝夜不停地循環運行五十周，與天地日夜運轉同頻。", "人體自帶一套精密無比的「24 小時氣血循環系統」，只要我們不熬夜打亂它，它就會忠實地日夜守護我們！"],
+  ["靈樞・營氣", "氣血養護", "營氣之道，內穀為寶。穀入於胃，乃傳之肺，流溢於中，布散於外，精專者，行於經隧，常營無已，終而復始。", "滋養全身的「營氣」最寶貴的來源就是五穀雜糧！食物進入胃裡消化後，精微營養輸送全身經脈，循環不息。", "「營氣之道，內穀為寶！」好好吃一碗溫熱的米飯或雜糧粥，就是在為全身經脈注入最純淨的能量。"],
+  ["靈樞・脈度", "氣血養護", "氣之不得無行也，如水之流，如日月之行不休……故其流溢之氣，內溉臟腑，外濡腠理。", "人體內的元氣必須時時刻刻流動不息，就像江河奔流、日月運行一樣，向內灌溉五臟六腑，向外滋潤皮膚肌肉。", "流水不腐，戶樞不蠹！每天保持適度活動（散步、打太極、做家事），氣血流動起來，人就年輕有活力。"],
+  ["靈樞・營衛生會", "起居有常", "衛氣行於陰二十五度，行於陽二十五度，分為晝夜，故氣至陽而起，至陰而止。", "保護身體的「衛氣」白天在體表陽分運行二十五周（讓人精神清醒、活動自如），夜晚則進入體內陰分運行二十五周（讓人安然入睡、修復臟腑）。", "白天衛氣在體表，最適合活動曬太陽；晚上衛氣入體內，就該關燈睡覺讓身體進行夜間大維修！"],
+  ["靈樞・四時氣", "順應四時", "四時之氣，更傷五臟。", "春夏秋冬四季交替時的劇烈溫差與氣候變化，如果沒有及時增減衣物，最容易傷及對應的五臟。", "春捂秋凍要適度！換季早晚溫差大時，採用「洋蔥式穿法」隨時穿脫外套，就不怕換季感冒。"],
+  ["靈樞・五閱五使", "氣血養護", "鼻者，肺之官也；目者，肝之官也；口唇者，脾之官也；舌者，心之官也；耳者，腎之官也。", "臉上的五官就是五臟派駐在外的「觀察員」：鼻子反映肺氣，眼睛反映肝血，嘴唇反映脾胃，舌頭反映心氣，耳朵反映腎氣。", "每天叩齒吞津、揉揉耳朵、轉轉眼珠、按摩鼻翼兩側迎香穴，短短兩分鐘就能同時保養五臟！"],
+  ["靈樞・逆順肥瘦", "飲食有節", "年質壯大，血氣充盈，膚革堅固，因加以邪，刺此者，深而留之……瘦人者，皮薄色少，肉廉廉然，薄唇輕言，其血清氣滑，易脫於氣，易損於血。", "體格壯實的人氣血較充盈，而體型偏瘦的人通常氣血運行較快但也容易耗損，調理時更需要溫和滋潤、避免過度發汗消耗。", "偏瘦怕冷的朋友少洗過燙的三溫暖或劇烈爆汗運動，多吃山藥、蓮子、百合、紅棗等溫潤滋養食物最合適。"],
+  ["靈樞・五變", "治未病", "一時遇風，同時得病，其病各異，願聞其故。少俞曰：善乎哉問！請論以比匠人之所斬也。匠人磨斧斤礪刀，削斫材木，木之陰陽，尚有堅脆，堅者不入，脆者皮弛，至其交節，而缺斤斧焉。", "同樣吹到一陣冷風，為什麼有的人沒事、有的人感冒、有的人關節痛？就像木匠砍樹一樣，樹幹堅實的地方刀斧砍不進去，疏鬆脆弱的地方就容易受損。", "把自己的身體練得像堅實的良木一樣（筋骨強健、氣血充足），即使遇到外界病毒寒風，也能穩穩扛住不受影響！"],
+  ["靈樞・本臟", "調神養心", "志意者，所以御精神，收魂魄，適寒溫，和喜怒者也。……志意和則精神專直，魂魄不散，悔怒不起，五臟不受邪矣。", "堅定平和的心志能夠駕馭精神、安定情緒，使人不輕易懊悔憤怒，五臟六腑自然不會受到病邪侵擾。", "遇到不如意的事，告訴自己「過去就過去了，向前看」，不懊悔、不動怒，五臟六腑都會感謝你的豁達！"],
+  ["靈樞・本臟", "氣血養護", "五臟者，所以藏精神血氣魂魄者也；六腑者，所以化水穀而行津液者也。", "五臟（心肝脾肺腎）負責珍藏精神與氣血精華，六腑（膽胃大小腸膀胱三焦）負責消化食物與輸送水液，一藏一化、相輔相成。", "三餐規律消化順暢（六腑通），加上睡眠充足心情好（五臟藏），這就是健康長壽的黃金雙引擎。"],
+  ["靈樞・禁服", "智慧引導", "通於九針，明於五輸，了解其意，夫子乃可以長生久視。", "通曉人體經絡氣血的運行奧秘並身體力行，就能耳聰目明、延年益壽。", "經常按壓手腕內側的「內關穴」與虎口的「合谷穴」，隨時隨地就能幫自己舒緩胸悶疲勞、提振精神。"],
+  ["靈樞・五色", "氣血養護", "明堂者，鼻也；闕者，眉間也；庭者，顏也；蕃者，頰側也；蔽者，耳門也。其間欲方大，去之十步，皆見於外，如是者壽，必中百歲。", "臉部兩眉之間（印堂）與額頭寬闊明潤、氣色光澤的人，通常心胸開闊、肺氣與心氣充足，是健康長壽的好面相。", "常常用雙手掌心搓熱後輕輕撫摸額頭與兩眉之間（開印堂），能舒緩眉頭緊鎖的壓力，讓臉色明亮起來！"],
+  ["靈樞・陰陽二十五人", "調神養心", "先立其年，以知其時……和於陰陽，調於四時，知其逆順，此之謂也。", "認識自己的性格與體質特點，順應四時陰陽變化來調整飲食與情緒節奏，每個人都能活出最佳狀態。", "急性子（偏火型體質）平時多喝菊花茶、百合湯降心火；慢性子（偏土水體質）多做快走運動提振陽氣，剛柔並濟最健康。"],
+  ["靈樞・五音五味", "氣血養護", "婦人之生，有餘於氣，不足於血，以其數脫血也。", "女性因為生理週期與孕育的緣故，天生往往「氣有餘而血不足」，因此女性養生的核心重點在於「養血調肝」。", "女性朋友平時多吃紅棗、枸杞、黑芝麻、菠菜與桂圓，注意腹部與雙腳保暖，氣血足了自然面若桃花！"],
+  ["靈樞・百病始生", "治未病", "風雨寒熱，不得虛，邪不能獨傷人。卒然逢疾風暴雨而不病者，蓋無虛，故邪不能獨傷人。此必因虛邪之風，與其身形，兩虛相得，乃客其形。", "外在的風雨寒熱如果沒有遇到人體正氣虛弱，是無法單獨讓人得病的；只有當人自己熬夜勞累體虛時，風寒才會趁虛而入。", "再忙也要守住睡眠底線！只要自己不先「虛」，外在天氣怎麼變化都傷不了你。"],
+  ["靈樞・行針", "調神養心", "重陽之人，熇熇高高，言語善疾，舉足善高，心肺之臟氣有餘，陽氣滑盛而揚。", "陽氣旺盛的人說話爽朗明快、走路步履輕盈、心肺功能強健，充滿正面感染力。", "走路時試著把步伐邁得輕快一點、說話聲音溫潤清晰一點，身體的陽氣就會跟著被帶動起來！"],
+  ["靈樞・上膈", "飲食有節", "氣為上，膈為下，氣飲之所聚也……飲食不下，膈塞不通，邪在胃脘。", "如果吃飯時生氣、狼吞虎嚥或吃太冷太硬，就容易讓食道與胃脘氣機阻塞、打嗝胸悶。", "「食不語，寢不言」，吃飯時保持心情愉快、細嚼慢嚥每一口食物，腸胃吸收好、永遠不胃痛。"],
+  ["靈樞・口問", "起居有常", "黃帝曰：人之欠者，何氣使然？岐伯曰：衛氣晝日行於陽，夜半則行於陰，陰者主夜，夜者臥……陽氣盡，陰氣盛，則目瞑；陰氣盡而陽氣盛，則寤矣。", "人為什麼會打呵欠想睡覺？因為到了晚上陽氣收斂、陰氣漸盛，眼皮自然下垂想睡覺；到了清晨陰氣退去、陽氣生發，人就自然醒來。", "順應「陽盛則醒、陰盛則睡」的自然生理時鐘，晚上睏了就上床睡覺，不要硬撐滑手機把睡意趕跑！"],
+  ["靈樞・口問", "氣血養護", "耳者，宗脈之所聚也，故胃中空則宗脈虛，虛則下溜，脈有所竭者，故耳鳴。", "耳朵是全身多條經脈匯聚的地方！如果長期沒好好吃飯導致脾胃空虛、氣血不足，就容易出現耳鳴或聽力下降。", "每天用雙手食指與中指夾住耳朵上下搓熱 30 下，再用手掌心輕按耳孔後突然放開（鳴天鼓），能聰耳健腦又補腎！"],
+  ["靈樞・五癃津液別", "氣血養護", "天暑衣厚則腠理開，故汗出……天寒則腠理閉，氣濕不行，水下留於膀胱，則為溺與氣。", "天氣炎熱穿衣厚時毛孔張開排汗；天氣寒冷時毛孔閉合，體內水分就主要透過膀胱排尿。", "冬天排汗少、小便多，千萬不要因為怕跑廁所而不敢喝水，白天適量飲用溫開水才能保持血液清澈順暢。"],
+  ["靈樞・五閱五使", "氣血養護", "五官者，五臟之閱也。……五官不辨，闕庭不張，小其明堂，蕃蔽不見，又埤其牆，牆下無基，垂角去外。如是者，雖平常殆，況加疾哉。", "五官氣色明潤開展是五臟健康的外在表現，平日透過充足睡眠與均衡營養滋養五臟，自然容光煥發。", "充足的睡眠是最好的美容覺，睡飽了眼周不暗沉、臉色自然透亮有朝氣。"],
+  ["靈樞・賊風", "調神養心", "黃帝曰：其毋所遇邪氣，又毋怵惕之所志，卒然而病者，其故何也？岐伯曰：此亦嘗有所傷於濕氣，藏於血脈之中，分肉之間，久留而不去；若有所墮墜，惡血在內而不去。卒然喜怒不適，飲食不節，寒溫不時，腠理閉而不通。", "有時候人沒有明顯吹風受涼卻突然覺得哪裡痠痛，往往是因為過去累積的寒濕或舊傷遇上了情緒波動、飲食失調或氣溫驟變而被誘發。", "陳年舊傷或老寒腿平時多做熱敷與溫和伸展，保持心情愉快、不吃生冷，就能讓經絡氣血重新溫暖暢通。"],
+  ["靈樞・衛氣失常", "飲食有節", "黃帝曰：何以度知其肥瘦？伯高曰：人有肥、有膏、有肉。", "人的體型有緊實肌肉型、也有豐潤脂肪型，無論哪種體型，只要氣血調和、活動靈活就是健康的體態。", "健康不在於追求過度骨感，而在於肌肉有彈性、走路不喘、精力充沛！"],
+  ["靈樞・陰陽繫日月", "順應四時", "腰以上為天，腰以下為地。故天為陽，地為陰。故足之十二經脈，以應十二月，月生於水，故在下者為陰；手之十指，以應十日，日生於火，故在上者為陽。", "人體腰部以上對應天與陽，腰部以下對應地與陰；雙腳的經脈呼應一年十二個月，雙手的經脈呼應十天干。", "手腳是全身經絡的起止點！每天拍拍手（勞宮穴互拍）加上踮腳尖，就能同時激活上下陰陽經絡。"],
+  ["靈樞・病傳", "治未病", "大氣入於臟腑者，不病而卒死矣……善調尺者，不待於寸；善調脈者，不待於色。能參合而行之者，可以為上工。", "細心觀察身體發出的早期細微訊號，在問題剛萌芽時就溫和調整，永遠是最省力也最安全的智慧。", "把定期健康檢查與每天自我覺察結合起來，防微杜漸，健康就能長長久久陪伴我們。"],
+  ["靈樞・淫邪發夢", "起居有常", "陰氣盛，則夢涉大水而恐懼；陽氣盛，則夢大火而燔焫；陰陽俱盛，則夢相殺。上盛則夢飛，下盛則夢墮；甚饑則夢取，甚飽則夢予。", "《黃帝內經》連夢境都分析得非常科學：身體寒濕陰氣重時容易夢見涉水害怕，上火陽氣旺時容易夢見大火，晚餐吃太飽睡覺則容易作夢紛紜。", "如果最近常作多夢紛亂的夢，試著把晚餐減量清淡、睡前泡泡腳靜坐 5 分鐘，睡眠立刻變深沉！"],
+  ["靈樞・順氣一日分為四時", "順應四時", "朝則人氣始生，病氣衰，故旦慧；日中人氣長，長則勝邪，故安；夕則人氣始衰，邪氣始生，故加；夜半人氣入臟，邪氣獨居於身，故甚也。", "早晨陽氣初生時人最清爽有精神，中午陽氣最盛時身體抵抗力最強，傍晚陽氣漸衰時容易疲倦，半夜則需要熟睡休養。", "利用早晨與上午頭腦最清醒的黃金時段處理重要事務，下午適度放鬆，晚上準時休養，順應生理節律事半功倍！"],
+  ["靈樞・外揣", "智慧引導", "遠者，司外揣內；近者，司內揣外，是謂陰陽之極，天地之蓋。", "透過觀察外在的細微表現就能推測內在臟腑的狀態（司外揣內），這就是中醫整體觀的精妙智慧。", "指甲有直紋、眼乾疲倦提醒要養肝；舌苔厚膩提醒脾胃有濕氣要吃清淡；手腳冰冷提醒要溫補陽氣。"],
+  ["靈樞・五變", "調神養心", "百病之生，皆有虛實。……怒則氣逆，甚則嘔血及飧泄，故氣上矣。", "大發脾氣會讓氣血逆亂上衝，甚至影響腸胃消化導致腹瀉或胃痛。", "生氣是在拿別人的錯誤懲罰自己的五臟！遇到讓人生氣的事，先喝口溫水、轉身走開三分鐘，護肝又護胃。"],
+  ["靈樞・本神", "調神養心", "心有所憶謂之意，意之所存謂之志，因志而存變謂之思，因思而遠慕謂之慮，因慮而處物謂之智。", "心裡有所記憶叫做「意」，專注堅持叫做「志」，反覆思考叫做「思」，長遠謀劃叫做「慮」，深思熟慮後妥善處理事情就叫做「智慧」。", "適度思考能生出智慧，但「過度思慮」就會傷脾胃、耗心神。每天給大腦一個「下班時間」，睡前把煩惱關在門外！"],
+  ["靈樞・營衛生會", "飲食有節", "人受氣於穀，穀入於胃，以傳與肺，五臟六腑，皆以受氣，其清者為營，濁者為衛，營在脈中，衛在脈外，營周不休，五十而復大會。", "人的元氣來自五穀飲食，食物進入胃裡化生出滋養血管內部的「營氣」與保護血管外部的「衛氣」，日夜循環五十周守護全身。", "粗茶淡飯最養營衛！一碗熱騰騰的雜糧飯配清炒時蔬，就能化生出最純淨的營血與衛氣。"],
+  ["靈樞・決氣", "氣血養護", "穀入氣滿，淖澤注於骨，骨屬屈伸，洩澤，補益腦髓，皮膚潤澤，是謂液。", "五穀飲食化生的津液充足時，能像潤滑油一樣滋潤關節骨骼使屈伸靈活，還能補益腦髓、使皮膚水潤有光澤。", "關節喀喀響或皮膚乾燥時，多吃銀耳蓮子湯、山藥、秋葵、黑木耳等富含天然植物膠質的食物，最能生津潤液！"],
+  ["靈樞・決氣", "氣血養護", "中焦受氣取汁，變化而赤，是謂血。", "中焦脾胃吸收食物的營養精華，經過心肺氣化轉變成紅潤的血液，滋養全身。", "中醫說「脾胃為氣血生化之源」！想補血不必猛吃阿膠，先把脾胃養好、好好吃三餐，脾胃自己就能造出最新鮮的血液。"],
+  ["靈樞・腸胃", "飲食有節", "水穀皆入於胃，五臟六腑皆稟氣於胃。", "喝進去的水與吃進去的食物都匯聚在胃裡消化，五臟六腑全都仰賴胃所轉化的能量來運作。", "把胃當成家裡最珍貴的「發電機」來愛護：三餐定時、不吃過燙或過冰食物、細嚼慢嚥。"],
+  ["靈樞・平人絕穀", "飲食有節", "故平人不食飲七日而死者，水穀精氣津液皆盡故也。", "健康的人如果七天不吃不喝，體內的水穀精氣與津液就會耗盡，可見日常飲食與水分對維持生命有多麼重要。", "愛惜每天的一飯一蔬、一茶一水，懷抱感恩的心吃飯，食物帶給身體的能量也會加倍！"],
+  ["靈樞・海論", "氣血養護", "腦為髓之海，其輸上在於其蓋，下在風府。……髓海有餘，則輕勁多力，自過其度；髓海不足，則腦轉耳鳴，脛痠眩冒，目無所見，懈怠安臥。", "腦是骨髓匯聚的大海（髓之海）。髓海充盈時，人就會身手矯健、精力充沛；髓海不足時，就容易頭暈耳鳴、小腿痠軟、眼睛疲勞想睡覺。", "多吃核桃、黑芝麻、黑豆，加上充足睡眠與梳頭按摩百會穴，就能補益髓海、讓頭腦靈活不健忘！"],
+  ["靈樞・海論", "氣血養護", "膻中者，為氣之海。……氣海有餘者，氣滿胸中，悗息面赤；氣海不足，則氣少不足以言。", "兩乳中間的「膻中穴」一帶是全身宗氣匯聚的「氣之海」。氣海充足時呼吸深長、說話有底氣；氣海不足時則懶得說話、容易氣短。", "覺得胸悶氣短、心情鬱悶時，用掌根上下搓揉胸口正中央的「膻中穴」30 下，立刻就能順氣寬胸！"],
+  ["靈樞・海論", "氣血養護", "衝脈者，為十二經之海。……血海有餘，則常想其身大，怫然不知其所病；血海不足，亦常想其身小，狹然不知其所病。", "衝脈匯聚十二經脈的氣血，稱為「血之海」。血海充盈平和時，全身肌膚紅潤、手腳溫暖有活力。", "膝蓋內側上方的「血海穴」是活血養血要穴，每天按揉兩側血海穴 1 分鐘，手腳溫暖、氣色紅潤！"],
+  ["靈樞・五亂", "調神養心", "黃帝曰：何謂五亂？岐伯曰：氣亂於心，則煩心密嘿，俛首靜伏；氣亂於肺，則俯仰喘喝，接手以呼；氣亂於腸胃，則為霍亂；氣亂於臂脛，則為四厥；氣亂於頭，則為厥逆，頭重眩仆。", "氣機在身體不同部位紊亂會產生不同不適：亂在心裡會心煩低頭沉默，亂在腸胃會腹痛嘔吐，亂在頭部會頭重腳輕暈眩。", "感覺心煩氣亂時，立刻停下手邊工作，閉上眼睛做五次緩慢的腹式呼吸，把亂掉的氣重新理順！"],
+  ["靈樞・脹論", "飲食有節", "黃帝曰：脈之應於寸口，如何而脹？岐伯曰：其脈大堅以澀者，脹也。", "當飲食積滯或生氣鬱悶導致氣機阻塞時，脈象就會變得緊澀，肚子也容易發脹不舒服。", "肚子脹氣不舒服時，順時針輕柔按摩肚臍周圍 50 圈，搭配喝一杯溫陳皮水，很快就能消脹順氣。"],
+  ["靈樞・五癃津液別", "起居有常", "五穀之津液和合而為膏者，內滲入於骨空，補益腦髓……陰陽不和，則使液溢而下流於陰，髓液皆減而下，下過度則虛，虛故腰背痛而脛痠。", "陰陽作息和諧時，食物精華能滋養骨骼與腦髓；若作息失調過度消耗，就會出現腰背痠痛與小腿無力。", "腰背痠痛與小腿無力往往是「腎精與津液消耗過度」的信號，減少熬夜、適度休息就能慢慢補回來。"],
+  ["靈樞・五音五味", "飲食有節", "穀之五味，各有所宜，五臟各有所愛。", "天然五穀雜糧各有適宜滋養的臟腑，順應個人體質與季節選擇主食最養人。", "春天吃點小米綠豆清肝，夏天吃點薏仁紅豆祛濕，秋天吃點燕麥山藥潤肺，冬天吃點黑米黑豆補腎！"],
+  ["靈樞・衛氣", "氣血養護", "請言氣街：胸氣有街，腹氣有街，頭氣有街，脛氣有街。", "人體頭、胸、腹、小腿各有氣血匯聚通行的大道，稱為「氣街」，保持這些關鍵部位溫暖通暢，全身氣血就活絡。", "保護好頭頂、前胸、肚臍與小腿這四大「氣街」不受風寒，全身氣血循環就會像高速公路一樣暢通！"],
+  ["靈樞・動輸", "氣血養護", "黃帝曰：經脈十二，而手太陰、足少陰、陽明，獨動不休，何也？岐伯曰：是明胃脈也。胃為五臟六腑之海，其清氣上注於肺，肺氣從太陰而行之。", "人體手腕寸口脈、腳背衝陽脈之所以跳動不休，全靠胃氣與肺氣的推動，可見脾胃與呼吸功能是生命動力的源泉。", "深呼吸（養肺氣）＋ 好好吃飯（養胃氣），就是推動全身脈搏有力跳動的兩大核心動力！"],
+  ["靈樞・五味論", "飲食有節", "酸走筋，多食之，令人癃；鹹走血，多食之，令人渴；辛走氣，多食之，令人洞心；苦走骨，多食之，令人變嘔；甘走肉，多食之，令人悗心。", "五味各有行走的路線：酸味走筋，鹹味走血，辛味走氣，苦味走骨，甘味走肉，任何一味吃過頭都會打破平衡。", "口感越豐富多樣、味道越清淡自然，五臟六腑得到的滋養就越全面平衡。"],
+  ["靈樞・玉版", "治未病", "夫色脈與尺之相應也，如鼓桴相應之響，猶影之象形，不得相失也。", "臉色、脈象與肌膚狀態就像鼓槌敲鼓、影子跟隨身體一樣緊密呼應，外在的氣色永遠真實反映內在的健康。", "好氣色不是擦粉擦出來的，而是吃得好、睡得飽、心情好自然透出來的健康光澤！"],
+  ["靈樞・五禁", "治未病", "甲乙日自乘無刺頭，無發矇於耳內；丙丁日無刺肩喉……", "古人觀察到人體氣血在不同時日有不同流注重點，調理身體必須順應時機、避免過度刺激。", "累的時候就休息、餓的時候就吃飯、睏的時候就睡覺，順應身體當下的節奏就是最好的養生。"],
+  ["靈樞・官能", "智慧引導", "明於五輸，徐疾所在，屈伸出入，皆有條理。", "養生與調理都要講究章法與節奏，不急躁、不蠻幹，循序漸進最有成效。", "運動養生重在「和緩持久」，每天散步半小時的效果，遠勝過週末一次劇烈運動累到腰痠背痛！"],
+  ["靈樞・刺節真邪", "陽氣為本", "真氣者，所受於天，與穀氣並而充身者也。", "人體賴以生存的「真氣」（元氣），是由兩部分結合而成的：一部分是吸入的大自然清新空氣，另一部分是五穀食物轉化的營養之氣！", "《黃帝內經》道破真氣公式：「真氣 ＝ 新鮮空氣 ＋ 營養五穀」！天天開窗深呼吸、好好吃三餐，真氣自然滿滿！"],
+  ["靈樞・邪客", "起居有常", "黃帝問於伯高曰：夫邪氣之客人也，或令人目不瞑不臥出者，何氣使然？伯高曰：五穀入於胃也，其糟粕、津液、宗氣分為三隧……衛氣晝日行於陽，夜半則行於陰，陰者主夜，夜者臥……今厥氣客於五臟六腑，則衛氣獨衛其外，行於陽，不得入於陰，行於陽則陽氣盛，陽氣盛則陽蹺陷，不得入於陰，陰虛，故目不瞑。", "為什麼有些人晚上翻來覆去睡不著？因為晚餐吃太飽、睡前思慮過度或喝濃茶咖啡，導致「衛氣」一直停留在體表陽分、無法順利進入體內陰分休息。", "失眠時別在床上焦慮翻滾！起來用溫水泡腳 10 分鐘、喝半杯溫牛奶或小米湯，引衛氣入陰，很快就能安心入睡。"],
+  ["靈樞・大惑論", "氣血養護", "五臟六腑之精氣，皆上注於目而為之精。精之窠為眼，骨之精為瞳子，筋之精為黑眼，血之精為絡，其窠氣之精為白眼，肌肉之精為約束。", "眼睛雖小，卻匯聚了全身五臟六腑的精華！瞳孔反映腎精，黑眼珠反映肝氣，眼白反映肺氣，眼皮反映脾胃肌肉。", "眼睛是全身健康的縮影！少滑手機、每隔 30 分鐘遠眺綠色樹木、熱敷雙眼，就是在同時保養五臟六腑。"],
+  ["靈樞・大惑論", "起居有常", "黃帝曰：人之善忘者，何氣使然？岐伯曰：上氣不足，下氣有餘，腸胃實而心肺虛，虛則營衛留於下，久之不以時上，故善忘也。", "人為什麼容易健忘記性差？因為腸胃吃得太飽積滯，導致清陽之氣無法順利上升滋養頭腦與心肺（上氣不足，下氣有餘）。", "想讓頭腦清晰、記憶力變好，試著把每餐吃到「七分飽」！腸胃不超載，清氣自然上達頭腦，思緒敏捷不健忘。"],
+  ["靈樞・癰疽", "氣血養護", "血脈營衛，周流不休，上應星宿，下應經數。寒邪客於經絡之中則血泣，血泣則不通，不通則衛氣歸之，不得復反，故癰腫。", "全身血脈氣血應該日夜循環不息；一旦寒邪侵入經絡使血液凝滯不通，局部就會紅腫疼痛發炎。", "身體任何部位受到碰撞或吹冷風後，及時溫敷與輕柔按摩化開瘀滯，就能預防日後的結節與痠痛。"],
+  ["靈樞・九宮八風", "順應四時", "謹候虛風而避之，故聖人日避虛邪之道，如避矢石然，邪弗能害，此之謂也。", "有智慧的人懂得觀察季節氣候變化，躲避迎面吹來的賊風寒氣（虛風），就像躲避飛箭與石塊一樣小心，所以病邪永遠傷不到他。", "睡覺時床頭不要對著冷氣出風口或開著的窗戶縫隙，避開夜裡的「虛風」，就能減少許多肩頸僵硬與感冒。"],
+  ["素問・上古天真論", "調神養心", "中古之時，有至人者，淳德全道，和於陰陽，調於四時，去世離俗，積精全神，遊行天地之間，視聽八達之外，此蓋益其壽命而強者也。", "中古時代懂得養生的人，品德淳厚、順應陰陽與四季變化，遠離世俗紛擾，積蓄精氣、保全心神，因此能夠耳聰目明、延年益壽。", "每天給自己留一段「不看手機、不被打擾」的獨處靜心時間，積精全神，身心就會充滿能量。"],
+  ["素問・四氣調神大論", "順應四時", "天氣清淨光明者也，藏德不止，故不下也。天明則日月不明，邪害空竅，陽氣者閉塞，地氣者冒明，雲霧不精，則上應白露不下。", "大自然的天氣清淨光明、運行不息，萬物才能欣欣向榮；人體的陽氣也應該保持清朗通達，不被情緒烏雲遮蔽。", "保持心情像晴朗的天空一樣開闊明朗，不讓憂鬱煩惱的烏雲遮住心頭的太陽！"],
+  ["素問・生氣通天論", "陽氣為本", "凡陰陽之要，陽密乃固。兩者不和，若春無秋，若冬無夏，因而和之，是謂聖度。", "陰陽平衡最關鍵的要點在於「陽氣固密」（陽密乃固）——陽氣守護在體表不隨意耗散，體內的陰精才能安穩儲存；就像一年不能只有春天沒有秋天一樣，陰陽和諧才是最高標準。", "不熬夜、不在冷風中大汗淋漓、不吃過多生冷，守住體表的陽氣，體內的精血就能安穩滋養全身。"],
+  ["素問・生氣通天論", "起居有常", "因於露風，乃生寒熱。是以春傷於風，邪氣留連，乃為洞泄；夏傷於暑，秋為痎瘧；秋傷於濕，上逆而咳，發為痿厥；冬傷於寒，春必溫病。四時之氣，更傷五臟。", "四季各有容易侵犯人體的氣候因素：春天受風容易影響腸胃，夏天受暑濕容易在秋天引發不適，秋天受濕冷容易咳嗽，冬天受寒容易在春天發熱。", "四季保養口訣：春防風、夏防暑、秋防燥濕、冬防嚴寒，跟著節氣微調生活，一年四季都平安！"],
+  ["素問・生氣通天論", "飲食有節", "因而飽食，筋脈橫解，腸澼為痔；因而大飲，則氣逆；因而強力，腎氣乃傷，高骨乃壞。", "吃得過飽會讓腸胃與筋脈負擔過重，喝酒過量會讓氣血逆亂上衝，過度勉強搬重物用力則會傷及腎氣與腰椎骨骼。", "搬重物時記得先蹲下用腿部力量起身、量力而為；吃飯八分飽、飲酒淺嘗即止，腰背與腸胃才能長久健康。"],
+  ["素問・金匱真言論", "順應四時", "東方青色，入通於肝，開竅於目，藏精於肝，其病發驚駭，其味酸，其類草木……南方赤色，入通於心，開竅於耳，藏精於心，其病在五臟，其味苦，其類火。", "《黃帝內經》將自然界的五色、五味與人體五臟對應：青色食物入肝養眼（如菠菜、花椰菜），紅色食物入心養血（如紅棗、番茄、紅豆）。", "每天餐桌上湊齊「綠、紅、黃、白、黑」五種顏色的天然食材，不用複雜計算營養素，五臟自然均衡健康！"],
+  ["素問・金匱真言論", "順應四時", "中央黃色，入通於脾，開竅於口，藏精於脾，其病在舌本，其味甘，其類土……西方白色，入通於肺，開竅於鼻，藏精於肺，其病在背，其味辛，其類金……北方黑色，入通於腎，開竅於二陰，藏精於腎，其病在溪，其味鹹，其類水。", "黃色食物入脾胃（如南瓜、小米、地瓜），白色食物入肺潤燥（如百合、銀耳、水梨、白蘿蔔），黑色食物入腎強骨（如黑豆、黑芝麻、黑木耳）。", "秋天多吃白色食材潤肺，冬天多吃黑色食材補腎，平時多吃黃色食材健脾，順著顏色吃出好體質！"],
+  ["素問・陰陽應象大論", "治未病", "陽勝則熱，陰勝則寒。重寒則熱，重熱則寒。寒傷形，熱傷氣。氣傷痛，形傷腫。故先痛而後腫者，氣傷形也；先腫而後痛者，形傷氣也。", "陽氣過盛會出現發熱燥渴，陰寒過盛會出現怕冷手腳冰涼；寒氣容易凝滯形體關節，熱氣容易耗傷元氣。", "身體剛開始覺得「隱隱作痛」時，往往是氣機先不通了，趕緊散步伸展、深呼吸疏通氣機，就能避免進一步腫脹發炎。"],
+  ["素問・陰陽應象大論", "情志調和", "在天為風，在地為木，在體為筋，在臟為肝……在志為怒。怒傷肝，悲勝怒；風傷筋，燥勝風；酸傷筋，辛勝酸。", "肝臟與自然界的春風、草木及身體的筋脈相通，過度憤怒會傷肝氣，而適度的冷靜思考與柔和情感能化解怒氣。", "生氣想發火時，做十次深長吐氣並伸展身體兩側（疏通肝膽經），怒氣很快就會像春風吹散烏雲一樣消散！"],
+  ["素問・陰陽應象大論", "情志調和", "在天為熱，在地為火，在體為脈，在臟為心……在志為喜。喜傷心，恐勝喜；熱傷氣，寒勝熱；苦傷氣，鹹勝苦。", "心臟與夏天的陽光溫暖及全身血脈相通，平和的喜悅能滋養心氣，但過度狂喜激動反而會讓心神渙散。", "保持「心平氣和、從容微笑」的日常喜悅，既能讓血脈溫暖暢通，又不會耗散心神。"],
+  ["素問・陰陽應象大論", "情志調和", "在天為濕，在地為土，在體為肉，在臟為脾……在志為思。思傷脾，怒勝思；濕傷肉，風勝濕；甘傷肉，酸勝甘。", "脾胃與大地的厚德及全身肌肉相通，過度鑽牛角尖胡思亂想會直接影響脾胃消化，讓人吃不下飯、肌肉消瘦。", "「思傷脾！」吃飯前先把煩心事放一邊，專心品嚐飯菜香氣，脾胃消化好了，整個人就有精神。"],
+  ["素問・陰陽應象大論", "情志調和", "在天為燥，在地為金，在體為皮毛，在臟為肺……在志為憂。憂傷肺，喜勝憂；燥傷皮毛，熱勝燥；辛傷皮毛，苦勝辛。", "肺臟與秋天的清涼及全身皮膚毛孔相通，長期憂愁悲傷會耗損肺氣，而開朗的歡笑與陽光能化解憂鬱、寬暢肺氣。", "覺得胸口悶悶、提不起勁時，抬頭挺胸張開雙臂大笑幾聲，能立刻擴張肺活量、趕走憂鬱！"],
+  ["素問・陰陽應象大論", "情志調和", "在天為寒，在地為水，在體為骨，在臟為腎……在志為恐。恐傷腎，思勝恐；寒傷血，燥勝寒；鹹傷血，甘勝鹹。", "腎臟與冬天的閉藏及全身骨骼相通，過度驚恐害怕會傷及腎氣，而冷靜理智的思考分析能幫助我們克服恐懼。", "遇到突發狀況感到緊張害怕時，先深呼吸冷靜思考下一步怎麼做，理智一啟動，恐懼就會退散，腎氣也穩固了。"],
+  ["素問・陰陽應象大論", "治未病", "故邪風之至，疾如風雨，故善治者治皮毛，其次治肌膚，其次治筋脈，其次治六腑，其次治五臟。治五臟者，半死半生也。", "外感病邪剛侵犯體表皮膚毛孔時（例如剛打噴嚏、微怕冷），是最好調理化解的黃金時機；如果拖延不理，病邪就會一步步深入肌膚、筋脈甚至五臟。", "剛覺得有點吹風打噴嚏時，立刻喝一杯熱生薑紅糖水、洗個熱水澡鑽進被窩出點微汗，往往隔天就好了！"],
+  ["素問・陰陽應象大論", "治未病", "因其輕而揚之，因其重而減之，因其衰而彰之。形不足者，溫之以氣；精不足者，補之以味。", "調理身體要順勢而為：病邪在體表輕淺處就溫和發散，積滯沉重就適度消導，正氣虛弱就溫補扶助；體力怕冷不足用溫熱補氣的食物，精血乾枯不足則用滋潤營養的食材補益。", "怕冷氣虛多吃黃耆、生薑、紅棗溫補；口乾陰虛多吃銀耳、百合、黑芝麻滋潤，順勢調養最有效！"],
+  ["素問・陰陽別論", "起居有常", "凡持真脈之藏脈者，肝至懸絕急，十八日死；心至懸絕，九日死……陰陽俱絕，期在日夕。", "五臟元氣各有其正常節律，平日懂得愛惜身體、不透支生命本錢，五臟真氣就能長久充盈。", "每天都是新的開始！從今天起戒掉熬夜與暴飲暴食，五臟元氣會一天比一天更強壯。"],
+  ["素問・靈蘭秘典論", "氣血養護", "膽者，中正之官，決斷出焉。膻中者，臣使之官，喜樂出焉。", "膽就像公正無私的法官，主掌人的勇氣與決斷力；膻中（心包）就像傳達君主心意的使者，主掌人的歡喜快樂。", "做事猶豫不決時，多半是肝膽氣機有些鬱結，出去快走流點汗或按揉兩側脅肋，頭腦立刻清晰果斷！"],
+  ["素問・靈蘭秘典論", "飲食有節", "小腸者，受盛之官，化物出焉。大腸者，傳道之官，變化出焉。腎者，作強之官，伎巧出焉。三焦者，決瀆之官，水道出焉。膀胱者，州都之官，津液藏焉，氣化則能出矣。", "小腸負責吸收營養精華，大腸負責排出食物糟粕，三焦負責疏通全身水液通道，膀胱負責儲存與排泄水液，每個器官都默默為健康辛勤工作。", "身體裡有十二位忠實的器官大臣日夜為我們服務，我們也要用規律作息與清淡飲食好好善待它們！"],
+  ["素問・五臟別論", "治未病", "氣口何以獨為五臟主？岐伯曰：胃者，水穀之海，六腑之大源也。五味入口，藏於胃，以養五臟氣，氣口亦太陰也。是以五臟六腑之氣味，皆出於胃，變見於氣口。", "為什麼中醫摸手腕寸口脈（氣口）就能知道五臟六腑的健康？因為寸口屬於手太陰肺經，而肺氣與胃氣相通，五臟六腑的能量都來自胃的消化吸收。", "胃氣強健，脈象就從容有力！細嚼慢嚥、不吃生冷傷胃，就是守護五臟六腑能量的總開關。"],
+  ["素問・移精變氣論", "調神養心", "黃帝問曰：余聞古之治病，惟其移精變氣，可祝由而已。今世治病，毒藥治其內，針石治其外，或愈或不愈，何也？岐伯對曰：往古人居禽獸之間，動作以避寒，陰居以避暑，內無眷慕之累，外無伸官之形，此恬惔之世，邪不能深入也。", "古代人生活簡單純樸，天冷就活動暖身、天熱就到陰涼處避暑，心裡沒有過多貪求牽掛，外在也沒有名利官場的奔波，心神安詳，所以疾病無法深入。", "給生活做一點「古風減法」：冷了多動動、熱了靜心納涼、少一點名利攀比，身心自然健康自在。"],
+  ["素問・移精變氣論", "治未病", "得神者昌，失神者亡。", "《黃帝內經》中最震撼人心的四字箴言：「得神者昌，失神者亡」——一個人只要精神飽滿、眼神有光、心志堅定，生命就充滿興旺的生機！", "每天保持對生活的熱情與好奇心，多接觸陽光與善良的朋友，「得神者昌」，精氣神足了什麼困難都能克服！"],
+  ["素問・湯液醪醴論", "治未病", "帝曰：其有不從毫毛而生，五臟陽以竭也，津液充郭，其魄獨居，孤精於內，氣耗於外，形不可與衣相保，此四極急而動中，是氣拒於內，而形施於外，治之奈何？岐伯曰：平治於權衡，去宛陳莝……開鬼門，潔淨府。", "當體內水液代謝失調導致水腫疲倦時，調理原則就像用天平稱重一樣講求平衡（平治於權衡），透過適度發汗（開鬼門）與利小便（潔淨府）排出多餘水濕。", "感覺身體沉重水腫時，喝點冬瓜薏仁湯或玉米鬚茶幫助排水，再散步微微出汗，身體立刻變得輕盈！"],
+  ["素問・脈要精微論", "起居有常", "平旦至日中，天之陽，陽中之陽也；日中至黃昏，天之陽，陽中之陰也；合夜至雞鳴，天之陰，陰中之陰也；雞鳴至平旦，天之陰，陰中之陽也。故人亦應之。", "一天 24 小時陰陽消長規律：清晨到中午是陽中之陽，中午到黃昏是陽中之陰，半夜到雞鳴是陰中之陰，雞鳴到黎明是陰中之陽，人體生理節律完全與之同步。", "半夜到凌晨是「陰中之陰」，必須熟睡養陰；清晨太陽升起後是「陽中之陽」，適合晨運曬太陽開啟活力一天！"],
+  ["素問・脈要精微論", "氣血養護", "胸中者，宗氣之所居也；腹中者，脾胃之所居也；腰者，腎之府也；膝者，筋之府也；骨者，髓之府也。", "身體各部位各有重要職責：胸中匯聚呼吸宗氣，腹中安居脾胃，腰部是腎的居所，膝蓋是筋脈的樞紐，骨骼是骨髓的倉庫。", "平時注意護腰、護膝、暖腹、寬胸，把身體這五大「寶庫」照顧好，行動自如到百歲！"],
+  ["素問・脈要精微論", "起居有常", "得強則生，失強則死。", "人體的胃氣與元氣旺盛強健就能充滿生機，失去胃氣與元氣就會衰弱。", "每天問自己兩個問題：「今天吃得香嗎？睡得穩嗎？」只要胃口好、睡眠安，元氣就穩穩在線！"],
+  ["素問・平人氣象論", "起居有常", "人一呼脈一動，一吸脈一動，曰少氣；人一呼脈三動，一吸脈三動而躁，尺熱曰病溫，尺不熱脈滑曰病風，脈澀曰痺。", "呼吸與心跳的快慢直接反映體內氣血狀態，平穩從容代表健康，過慢代表氣虛，過快急躁則代表體內有熱或受風。", "靜坐調息時，把呼吸拉長、讓心情平靜下來，脈象自然變得從容和緩。"],
+  ["素問・平人氣象論", "氣血養護", "胃之大絡，名曰虛里，貫膈絡肺，出於左乳下，其動應衣，脈宗氣也。", "左側胸口下方心尖搏動處（虛里）能反映全身「宗氣」的盛衰，宗氣充足則心跳有力、呼吸深沉。", "不要穿過緊勒住胸口的衣服，保持呼吸順暢深長，就能滋養胸中的宗氣。"],
+  ["素問・玉機真藏論", "順應四時", "春脈如弦……夏脈如鉤……秋脈如浮……冬脈如營。", "四季脈象各有鮮明特色：春脈像琴弦般富有生發張力，夏脈像鉤子般飽滿充實，秋脈輕浮如羽毛，冬脈沉實如深水潛藏。", "順應四季的不同節奏生活：春天舒展、夏天熱情、秋天收斂、冬天沉潛，活出四季分明的生命美感！"],
+  ["素問・玉機真藏論", "治未病", "凡治病，察其形氣色澤，脈之盛衰，病之新故，乃治之，無後其時。", "調理身體要綜合觀察體力、臉色光澤、脈象強弱以及問題出現的時間長短，把握最佳時機及早調養，不要拖延。", "發現身體有小警訊時不拖延、不硬撐，及早休息或請教專業醫師，花最少力氣就能恢復健康。"],
+  ["素問・經脈別論", "飲食有節", "食氣入胃，濁氣歸心，淫精於脈。脈氣流經，經氣歸於肺，肺朝百脈，輸精於皮毛。", "食物的營養精華轉化為血液後，必須經過心臟推動並匯聚到肺臟（肺朝百脈），藉助肺的呼吸功能將營養輸送到全身皮膚毛孔。", "中醫說「肺朝百脈」！深呼吸不僅能吸進氧氣，還能幫助心臟把營養血液送到全身末梢，讓手腳溫暖！"],
+  ["素問・臟氣法時論", "順應四時", "肝苦急，急食甘以緩之……心苦緩，急食酸以收之……脾苦濕，急食苦以燥之……肺苦氣上逆，急食苦以泄之……腎苦燥，急食辛以潤之，開腠理，致津液，通氣也。", "五臟各有不舒服時的飲食調節妙法：肝氣緊繃急躁時吃點甘甜食物（如紅棗、甘草、蜂蜜）能舒緩情緒；脾胃濕氣重時吃點微苦食材能健脾除濕。", "心情緊繃、壓力大覺得「肝苦急」時，泡一杯溫熱的紅棗枸杞茶或吃兩顆桂圓，甘甜入脾緩肝，心情立刻放鬆！"],
+  ["素問・臟氣法時論", "順應四時", "肝欲散，急食辛以散之，用辛補之，酸瀉之。……脾欲緩，急食甘以緩之，用苦瀉之，甘補之。", "肝喜歡舒展條達，不喜歡被壓抑；脾胃喜歡平和舒緩，不喜歡急躁緊繃。", "每天對自己微笑、到戶外散步看風景就是在「疏肝」；細嚼慢嚥、心情放鬆吃飯就是在「養脾」。"],
+  ["素問・宣明五氣", "起居有常", "五禁：辛走氣，氣病無多食辛；鹹走血，血病無多食鹹；苦走骨，骨病無多食苦；甘走肉，肉病無多食甘；酸走筋，筋病無多食酸，是謂五禁，無令多食。", "飲食有五種節制原則：氣短咳嗽時少吃辛辣，血壓偏高或血液循環不佳時少吃重鹹，筋骨痠痛時少吃過酸食物。", "「病從口入」也包含吃錯口味！根據身體當下的狀態微調飲食口味，吃對食物就是最好的食療。"],
+  ["素問・血氣形志", "調神養心", "形樂志苦，病生於脈，治之以灸刺；形樂志樂，病生於肉，治之以針石；形苦志樂，病生於筋，治之以熨引；形苦志苦，病生於咽嗌，治之以百藥；形數驚恐，經絡不通，病生於不仁，治之以按摩醪藥。", "《黃帝內經》精闢分析了五種「身心狀態組合」：身體安逸但心裡憂愁（形樂志苦）容易影響血脈；身體安逸心情又太放縱（形樂志樂）容易長贅肉；身體勞累但心情快樂（形苦志樂）只需熱敷伸展就能緩解；最怕「形苦志苦」（身體累心裡又苦）！", "就算工作或做家事身體有點累，只要保持「形苦志樂」的好心情，洗個熱水澡、拉拉筋就能元氣滿滿！"],
+  ["素問・寶命全形論", "陽氣為本", "一曰治神，二曰知養身，三曰知毒藥為真，四曰制砭石小大，五曰知腑臟血氣之診。五法俱立，各有所先。今末世之刺也，虛者實之，滿者泄之，此皆眾工所共知也。若夫法天則地，隨應而動，和之者若響，隨之者若影，道無鬼神，獨來獨往。", "養生與醫療的五大法則，排在第一位永遠是「治神」（安定心神、保持樂觀），其次才是保養身體、用藥與經絡調理。", "心神安定是一切健康的總開關！每天睡前感謝三件今天發生的好事，心神安穩，一夜好眠。"],
+  ["素問・八正神明論", "治未病", "是以天寒無刺，天溫無疑，月生無瀉，月滿無補，月郭空無治，是謂得時而調之。", "順應天時氣候與月亮盈虧來調養身體：天氣溫暖時氣血暢通最適合調理，滿月前後不宜過度大補，新月前後宜溫和滋養。", "跟著農曆初一、十五的節奏微調飲食：初一前後吃點紅棗桂圓養氣血，十五前後飲食清淡降虛火。"],
+  ["素問・離合真邪論", "氣血養護", "真氣者，經氣也，經氣太虛，故曰其來不可逢，此之謂也。", "正氣虧虛的時候最需要溫和呵護與休息，切忌再做過度消耗體力的事情。", "感冒剛痊癒或大病初癒後的一週內，記得「忌口清淡、早睡多休」，給身體足夠時間把真氣補滿。"],
+  ["素問・通評虛實論", "起居有常", "黃帝問曰：何謂虛實？岐伯對曰：邪氣盛則實，精氣奪則虛。帝曰：虛實何如？岐伯曰：氣虛者，肺虛也；氣逆者，足寒也。非其時則生，當其時則死。餘藏皆如此。", "氣虛的人往往肺氣較弱（容易氣短感冒），氣血逆亂的人常常腳底冰涼；只要順應季節及時調養，虛弱就能轉為強健。", "腳底冰涼是氣血不能下達末梢的表現，睡前搓熱腳心、穿雙純棉襪子睡覺，全身都會暖起來！"],
+  ["素問・太陰陽明論", "起居有常", "故陽受風氣，陰受濕氣。故陰氣從足上行至頭，而下行循臂至指端；陽氣從手上行至頭，而下行至足。故曰陽病者，上行極而下；陰病者，下行極而上。", "外在的風邪容易侵犯陽經，寒濕之氣容易從腳底侵入陰經；手足三陰經與手足三陽經在全身上下首尾相接、循環不息。", "「寒從腳下起，濕從地氣生！」家裡地板涼時記得穿室內拖鞋，雙腳暖了，全身陰陽經脈就順暢了。"],
+  ["素問・陽明脈解", "調神養心", "足陽明胃脈也，胃者土也，故聞木音而驚者，土惡木也。", "胃在五行中屬土，肝與木在五行中屬木，木剋土，所以人在緊張受驚或生悶氣時，胃就會立刻跟著緊繃不舒服。", "吃飯時放點輕柔舒緩的音樂、保持氣氛輕鬆愉快，脾胃消化吸收效率會提高許多！"],
+  ["素問・熱論", "治未病", "今夫熱病者，皆傷寒之類也，或愈或死，其死皆以六七日之間，其愈皆以十日以上者，何也？岐伯曰：巨陽者，諸陽之屬也……為諸陽主氣也。", "外感風寒發熱的過程往往有約一週左右的自然病程，而身體後背的「足太陽膀胱經」就像人體抵禦風寒的第一道長城。", "感覺快感冒時，用吹風機溫風吹暖後頸部的大椎穴與上背部 3 分鐘，能立刻振奮膀胱經陽氣、驅散風寒！"],
+  ["素問・刺熱", "氣血養護", "肝熱病者，左頰先赤；心熱病者，顏先赤；脾熱病者，鼻先赤；肺熱病者，右頰先赤；腎熱病者，頤先赤。病雖未發，見赤色者刺之，名曰治未病。", "《黃帝內經》精彩的臉部健康地圖：左臉頰對應肝，額頭對應心，鼻頭對應脾，右臉頰對應肺，下巴對應腎。哪裡突然發紅長痘，就代表對應的臟腑有火氣需要清潤！", "額頭長痘多喝蓮子心或菊花茶清心火，鼻頭發紅少吃油炸甜食清脾胃濕熱，下巴長痘早睡覺滋腎陰！"],
+  ["素問・評熱病論", "起居有常", "有病溫者，汗出輒復熱，而脈躁疾不為汗衰，狂言不能食，病名為何？岐伯曰：病名陰陽交，交者死也……人所以汗出者，皆生於穀，穀生於精。", "汗液是由食物精華轉化而來的珍貴津液，發燒或運動出汗後，一定要及時補充溫開水與清淡米湯來補充津液。", "運動流汗或洗完熱水澡後，喝一杯溫開水或淡鹽水，才能把流失的津液補回來，不會越流汗越虛。"],
+  ["素問・逆調論", "陽氣為本", "黃帝問曰：人身非常溫也，非常熱也，為之熱而煩滿者何也？岐伯對曰：陰氣少而陽氣勝，故熱而煩滿也。", "有些人體溫正常卻總是覺得手心腳心發熱、心煩睡不好（五心煩熱），這是因為體內「陰精不足、虛火偏旺」引起的。", "熬夜最耗陰血！出現手心發熱心煩時，多吃百合、銀耳、蓮子、桑椹滋陰降虛火，少吃辛辣煎炸。"],
+  ["素問・咳論", "飲食有節", "黃帝問曰：肺之令人咳，何也？岐伯對曰：五臟六腑皆令人咳，非獨肺也。……皮毛者，肺之合也，皮毛先受邪氣，邪氣以從其合也。其寒飲食入胃，從肺脈上至於肺，則肺寒，肺寒則外內合邪，因而客之，則為肺咳。", "《黃帝內經》名言：「五臟六腑皆令人咳，非獨肺也！」咳嗽不一定是肺有問題，很多時候是因為吃了寒涼飲食傷胃、寒氣從胃脈上傳到肺，或是肝火、脾濕引起的。", "久咳不癒時，除了看醫生，先戒掉冰水、冷飲、甜食與橘子香蕉等寒涼生痰食物，咳嗽往往好得特別快！"],
+  ["素問・舉痛論", "調神養心", "百病生於氣也。……思則心有所存，神有所歸，正氣留而不行，故氣結矣。", "思慮過度會讓精神長時間停留在同一件事上，導致全身氣機停滯不流通（氣結），久了就會出現胸悶、胃脹或結節。", "遇到煩惱想不通時，規定自己「想 10 分鐘就先放下」，起身去洗碗、澆花或散步，讓身體動起來，氣結自然散開！"],
+  ["素問・腹中論", "飲食有節", "黃帝問曰：有病心腹滿，旦食則不能暮食，此為何病？岐伯對曰：名為鼓脹。……治之以雞矢醴，一劑知，二劑已。", "如果早上吃一點東西到了晚上還覺得肚子脹滿吃不下，說明脾胃運化動力不足、氣滯水停，需要疏肝健脾並節制飲食。", "晚餐減半、細嚼慢嚥，餐後順時針揉腹 5 分鐘，讓腸胃每天都有充裕的「空腹休息時間」自我修復。"],
+  ["素問・風論", "起居有常", "故風者，百病之長也，至其變化，乃為他病也，無常方，然致有風氣也。", "「風為百病之長」——風邪善於流動變化，常常帶著寒氣、濕氣或熱氣一起侵入人體，引發各種不同的身體不適。", "出汗後、洗頭後及睡覺時務必避開穿堂風與冷氣直吹，洗完頭立刻吹乾頭髮，就能預防偏頭痛與感冒。"],
+  ["素問・痺論", "飲食有節", "黃帝曰：榮衛之氣，亦令人痺乎？岐伯曰：榮者，水穀之精氣也，和調於五臟，灑陳於六腑，乃能入於脈也……衛者，水穀之悍氣也，其氣慓疾滑利，不能入於脈也……逆其氣則病，從其氣則愈，不與風寒濕氣合，故不為痺。", "只要體內的營血與衛氣（免疫力）運行順暢和諧，即使外界有風寒濕氣，也不會停留在關節引起疼痛。", "保持規律有氧運動（快走、游泳、騎車）讓氣血奔流，就是讓關節永遠靈活不生鏽的最佳保養法！"],
+  ["素問・痿論", "調神養心", "悲哀太甚，則胞絡絕，胞絡絕，則陽氣內動，發則心下崩，數溲血也。……思想無窮，所願不得，意淫於外，入房太甚，宗筋弛縱。", "過度悲傷或慾望無窮卻求之不得，都會耗損心腎精氣，使全身筋骨變得軟弱無力。", "知足常樂、減少不切實際的妄想與過度悲傷，筋骨自然強健有力！"],
+  ["素問・厥論", "陽氣為本", "陽氣衰於下，則為寒厥；陰氣衰於下，則為熱厥。", "下半身陽氣不足就會手腳冰涼（寒厥），下半身陰精不足就會腳心發熱（熱厥）。", "不論手腳冰涼還是腳心發熱，每天睡前用 40 度溫熱水泡腳 15 分鐘（水深淹過腳踝三陰交穴），都能雙向調節陰陽！"],
+  ["素問・病能論", "起居有常", "帝曰：人有臥而有所不安者，何也？岐伯曰：臟有所傷及，精有所之寄則安，故人不能懸其病也。", "人睡覺時翻來覆去不安穩，往往是因為白天的飲食、情緒或勞累讓臟腑氣機還沒平復下來。", "睡前 1 小時關掉電視與手機新聞，聽聽輕音樂或靜坐呼吸，讓五臟氣機平復，就能享受嬰兒般的甜美睡眠。"],
+  ["素問・奇病論", "飲食有節", "帝曰：有病口甘者，病名為何？何以得之？岐伯曰：此五氣之溢也，名曰脾癉。夫五味入口，藏於胃，脾為之行其精氣，津液在脾，故令人口甘也，此肥美之所發也，此人必數食甘美而多肥也。肥者令人內熱，甘者令人中滿，故其氣上溢，轉為消渴。", "《黃帝內經》早在兩千年前就精準描述了現代的糖尿病（「消渴」）：長期吃太多油膩肥甘美食，導致脾胃積熱、嘴巴發甜，久了就會轉變成消渴症！", "嘴巴無故發甜、黏膩時，提醒自己該戒掉含糖飲料與油炸肥肉了，多吃粗糧蔬菜、多快走運動最能預防代謝疾病！"],
+  ["素問・奇病論", "調神養心", "帝曰：有病口苦，取陽陵泉，口苦者病名為何？何以得之？岐伯曰：病名曰膽癉。……此人者，數謀慮不決，故膽氣上溢而口為之苦。", "早上起床嘴巴發苦（膽癉），往往是因為最近思慮過多、猶豫不決或熬夜，導致肝膽鬱熱、膽汁上溢引起的。", "嘴巴發苦時，早點睡覺不熬夜、按揉小腿外側的「陽陵泉穴」，並吃點清淡苦瓜或綠豆湯，口苦很快就會消失。"],
+  ["素問・大奇論", "氣血養護", "肝滿腎滿肺滿皆實，即為腫。肺之雍，喘而兩胠滿；肝雍，兩胠滿，臥則驚，不得小便；腎雍，腳下至小腹滿。", "氣血水液壅塞不通就會引起身體局部腫脹，保持情緒舒暢與大小便通暢是預防體內水液停滯的關鍵。", "久坐不動容易下肢水腫，每隔一小時站起來墊腳尖、活動腳踝 20 下，小腿立刻輕盈不少！"],
+  ["素問・脈解", "順應四時", "正月太陽寅，寅，太陽也。正月陽氣出在上，而陰氣盛，陽未得自次也，故腫腰脽痛也。", "農曆正月立春前後，自然界陽氣剛剛開始升發但餘寒未退，此時腰腿關節最容易受寒痠痛。", "「春捂」最重要的就是護住腰部與膝蓋！早春時節別急著換上短衣短褲，等氣溫真正穩定再減衣。"],
+  ["素問・刺要論", "治未病", "病有浮沉，刺有淺深，各至其理，無過其道。過之則內傷，不及則生外壅，壅則邪從之。淺深不得，反為大賊，內動五臟，後生大病。", "無論針灸、按摩還是食補，都要把握「恰到好處」的分寸，過度了會造成內傷，不足則達不到效果。", "按摩穴位時感到「微微痠脹、舒服放鬆」就剛剛好，千萬不要使死力氣按到瘀青疼痛，過猶不及！"],
+  ["素問・刺齊論", "治未病", "刺骨者無傷筋，刺筋者無傷肉，刺肉者無傷脈，刺脈者無傷皮，刺皮者無傷肉，刺肉者無傷筋，刺筋者無傷骨。", "人體從外到內分為皮、脈、肉、筋、骨五個層次，調理時要層次分明、互不干擾傷害。", "運動熱身也是由淺入深：先活動手腕腳踝關節，再伸展肌肉，最後才快走或慢跑，才不會傷筋動骨。"],
+  ["素問・刺志論", "起居有常", "氣實形實，氣虛形虛，此其常也，反此者病。穀盛氣盛，穀虛氣虛，此其常也，反此者病。脈實血實，脈虛血虛，此其常也，反此者病。", "體格強壯者精力充沛、吃得下飯者元氣充足、血氣充足者脈象有力，這是健康的常態；若表面看起來胖大卻氣喘無力，就是外實內虛（痰濕氣虛），需要健脾祛濕。", "虛胖容易疲倦的朋友，少吃甜食冰品，多吃山藥、茯苓、紅豆薏仁健脾祛濕，把虛胖變成結實的元氣！"],
+  ["素問・鍼解", "治未病", "一天二地三人四時五音六律七星八風九野，身形亦應之。", "人體結構與自然界的天地四時、星辰風向處處相應，是縮小的宇宙。", "順應大自然日出而作、日落而息的節奏，我們就是宇宙中最和諧健康的生命。"],
+  ["素問・長刺節論", "氣血養護", "病在筋，筋攣節痛，不可以行，名曰筋痺……病在肌膚，肌膚盡痛，名曰肌痺，傷於寒濕。", "筋脈抽筋疼痛或肌肉痠痛，大多與受寒受濕、氣血循環變慢有關。", "洗個溫暖的熱水澡或泡個溫泉，讓溫熱水氣滲透肌膚筋脈，全身緊繃與寒濕立刻煙消雲散！"],
+  ["素問・皮部論", "氣血養護", "皮者，脈之部也。邪客於皮則腠理開，開則邪入客於絡脈，絡脈滿則注於經脈，經脈滿則入舍於腑臟也。", "皮膚是全身經絡氣血在體表的分區與第一道防線，保持皮膚清潔溫暖、毛孔開合有度，就能把病邪擋在最外層。", "每天用乾毛巾或雙手從四肢末梢向心臟方向輕柔乾刷按摩皮膚，能促進微循環、增強皮膚衛氣免疫力！"],
+  ["素問・經絡論", "氣血養護", "黃帝問曰：夫絡脈之見也，其五色各異，青黃赤白黑不同，其故何也？岐伯對曰：經有常色而絡無常變也……寒多則凝泣，凝泣則青黑；熱多則淖澤，淖澤則黃赤，此皆常色，謂之無病。", "皮膚表面細小血絡的顏色會隨著寒熱變化：受寒凝滯時顏色偏青紫，有熱時偏紅潤。", "看到腳踝或小腿出現青紫色細小血絲時，提醒自己要注意下半身保暖、多泡腳多快走促進循環！"],
+  ["素問・氣穴論", "氣血養護", "孫絡之脈別經者，其血盛而當瀉者，亦三百六十五脈，並注於絡，傳注十二絡脈，非獨十四絡脈也。", "人體有 365 個主要氣穴與無數細小孫絡，像立體交通網一樣把氣血送到每一個細胞。", "拍打全身或做太極甩手功時，能同時震動這 365 個氣穴，讓全身微循環暢通無阻。"],
+  ["素問・氣府論", "氣血養護", "足太陽脈氣所發者七十八穴……督脈氣所發者二十八穴……任脈氣所發者二十八穴。", "背部中央的「督脈」總管全身陽氣，腹部中央的「任脈」總管全身陰血，任督二脈通暢則百脈皆通。", "每天早晚用雙手掌心上下搓熱後腰與後背（督脈），再順時針揉暖小腹丹田（任脈），就是在做最天然的「任督二脈保養」！"],
+  ["素問・骨空論", "氣血養護", "任脈為病，男子內結七疝，女子帶下瘕聚。督脈為病，脊強反折。", "腹部任脈與背部督脈如果受寒或氣滯，就容易出現腰背僵硬或下腹不適。", "夏天別穿露肚臍裝吹冷氣，冬天護好後腰與小腹，任督二脈溫暖暢通，腰背永遠挺拔有力！"],
+  ["素問・水熱穴論", "氣血養護", "腎者，至陰也，至陰者，盛水也；肺者，太陰也；少陰者，冬脈也。故其本在腎，其末在肺，皆積水也。", "體內水液代謝需要肺（上源通調水道）與腎（下源氣化排泄）共同合作，肺腎和諧則全身不水腫、皮膚水潤。", "常吃山藥、白木耳、核桃這類「肺腎雙補」的食材，既能潤肺止咳，又能強腎固本。"],
+  ["素問・調經論", "氣血養護", "志有餘則腹脹飧泄，不足則厥；血有餘則怒，不足則恐。氣血未並，五臟安定，肌肉滑利，血氣乃平。", "氣血不偏不倚、五臟安定和諧時，皮膚肌肉就會光滑潤澤、精神飽滿。", "不暴怒、不驚恐、不暴食，讓氣血維持在最舒服的中間值，就是長壽的秘訣。"],
+  ["素問・繆刺論", "治未病", "夫邪之客於形也，必先舍於皮毛；留而不去，入舍於孫脈；留而不去，入舍於絡脈；留而不去，入舍於經脈，內連五臟，散於腸胃。", "病邪總是從最外層的皮毛一步步往裡走，因此「及早處理」永遠比「拖到嚴重」容易百倍！", "身體有一點點疲倦、怕冷或喉嚨緊時，當晚就提早一小時上床睡覺，這是最簡單也最有效的「截斷病邪法」。"],
+  ["素問・標本病傳論", "治未病", "先病而後逆者治其本，先逆而後病者治其本；先寒而後生病者治其本，先病而後生寒者治其本。", "無論出現多少種連鎖症狀，都要冷靜找出「最先發生的那個源頭」來調理，源頭解決了，後面的連鎖反應自然跟著消失。", "很多頭痛、失眠、肩頸痛的源頭其實是「長期壓力大或脾胃消化差」，先把源頭理順，全身毛病一起好轉！"],
+  ["素問・五常政大論", "飲食有節", "大毒治病，十去其六；常毒治病，十去其七；小毒治病，十去其八；無毒治病，十去其九；穀肉果菜，食養盡之，無使過之，傷其正也。", "《黃帝內經》用藥與食療的黃金比例：藥物攻克病邪達到六七分成效後，剩下的三四分一定要交給「穀、肉、果、菜」日常天然飲食來調養恢復，切忌過度吃藥傷了身體正氣！", "「藥補不如食補！」病好轉後不要依賴藥物，回歸三餐五穀蔬果均衡飲食，正氣自然慢慢長回來。"],
+  ["素問・五常政大論", "起居有常", "西北之氣，散而寒之；東南之氣，收而溫之，所謂同病異治也。故曰：氣寒氣涼，治以寒涼，行水漬之；氣溫氣熱，治以溫熱，強其內守。", "不同地區氣候與體質不同，調理方法也應隨之調整，天氣炎熱與寒冷時各有對應的起居智慧。", "夏天出汗多時適當吃點西瓜、綠豆清暑，冬天寒冷時吃點生薑羊肉湯溫補，順應氣候吃得剛剛好。"],
+  ["素問・六元正紀大論", "治未病", "大積大聚，其可犯也，衰其大半而止，過者死。", "調理身體切忌急於求成、猛攻猛補！任何強效調理達到一半以上成效時就應轉為溫和調養（「衰其大半而止」），留給身體自己恢復的空間。", "無論減肥、運動還是進補，都要「溫和漸進、留有餘地」，身體最喜歡穩穩當當的改變。"],
+  ["素問・六元正紀大論", "調神養心", "木鬱達之，火鬱發之，土鬱奪之，金鬱泄之，水鬱折之，然調其氣，過者折之，以其畏也，所謂瀉之。", "當體內氣機鬱結不通時，要順著它的本性來疏通——尤其是「木鬱達之」：肝氣鬱結心情悶悶不樂時，要用舒展、散步、傾訴、唱歌的方式把它疏散開來！", "心情鬱悶不開心（「木鬱」）時，千萬別悶在屋裡！出門走走、找老朋友聊天或高歌一曲，肝氣一通百病消！"],
+  ["素問・至真要大論", "治未病", "寒者熱之，熱者寒之，溫者清之，清者溫之，散者收之，抑者散之，燥者潤之，急者緩之，堅者耎之，脆者堅之，衰者補之，強者瀉之，各安其氣，必清必靜，則病氣衰去，歸其所宗，此治之大體也。", "中醫調理最核心的平衡藝術：寒涼體質用溫熱食物溫暖它，燥熱體質用清潤食物滋潤它，緊繃時舒緩它，虛弱時補養它，最終讓氣血和平清靜，不適自然消退。", "觀察自己當下的狀態來選食物：怕冷吃薑棗、燥熱吃梨子百合、累了喝雞湯、膩了喝山楂陳皮茶，人人都是生活養生家！"],
+  ["素問・至真要大論", "調神養心", "諸風掉眩，皆屬於肝；諸寒收引，皆屬於腎；諸氣膹鬱，皆屬於肺；諸濕腫滿，皆屬於脾；諸痛癢瘡，皆屬於心。", "《黃帝內經》著名的「病機十九條」總綱：頭暈目眩多與肝風有關，畏寒抽筋多與腎陽不足有關，胸悶氣喘多與肺氣不宣有關，水腫腹脹多與脾濕有關，心煩瘡癢多與心火有關。", "出現頭暈目眩時先想想是不是最近太累熬夜肝火旺；水腫腹脹時想想是不是吃太甜太冷脾胃濕氣重，對症調整作息超管用！"],
+  ["素問・著至教論", "起居有常", "道上知天文，下知地理，中知人事，可以長久。", "真正懂得養生與處世的人，上懂四時天時變化，下懂環境水土適應，中懂人情事理調和，這樣就能健康長久。", "順天時（規律作息）、適地利（防寒除濕）、和人和（心情開朗），三者兼備就是百歲人生的基石。"],
+  ["素問・示從容論", "調神養心", "夫浮而弦者，是腎不足也；沉而石者，是腎氣內著也……善為脈者，必以比類奇恆，從容知之。", "體察身體變化需要從容不迫、細心對照，不急躁、不盲從。", "養生是一輩子的馬拉松，從容不迫地把每一天過好，比任何速效偏方都珍貴。"],
+  ["素問・疏五過論", "調神養心", "凡欲診病者，必問飲食居處，暴樂暴苦，始樂後苦，皆傷精氣，精氣竭絕，形體毀沮。", "無論是突然大喜還是突然大悲，或是生活環境劇烈變動後心情失落，都會嚴重消耗體內的精氣與免疫力。", "遇到人生大事或情緒大起伏時，特別要提醒自己「好好吃飯、好好睡覺」，穩住精氣就能平穩度過。"],
+  ["素問・徵四失論", "治未病", "自古聖人之作湯液醪醴者，以為備耳！夫上古作湯液，故為而弗服也。", "上古時代聖人製作藥湯酒漿，只是預備著以防萬一！因為上古之人平日就懂得順時養生、身心健康，所以藥湯備好了卻根本不需要喝。", "「藥箱備而不用」才是最高境界！靠日常健康作息把身體養得棒棒的，讓藥箱永遠只是擺設。"],
+  ["靈樞・九針十二原", "氣血養護", "五臟有六腑，六腑有十二原，十二原出於四關，四關主治五臟。五臟有疾，當取之十二原。", "人體手腕與腳踝附近的十二個「原穴」（如太淵、合谷、太衝、太溪）是五臟六腑元氣經過與停留的關鍵要穴。", "每天轉動手腕與腳踝各 30 圈，就能同時刺激手腳上的十二個「原穴」，把五臟六腑的元氣全部喚醒！"],
+  ["靈樞・本輸", "氣血養護", "所出為井，所溜為滎，所注為輸，所行為經，所入為合，二十七氣所行，皆在五輸也。", "經絡氣血從手指腳趾末梢出發，就像山泉水從井口湧出、匯成小溪、流成江河，最後注入肘膝關節匯入大海。", "手指腳趾末梢是經絡氣血的源頭（「所出為井」），每天十指互相敲擊指尖 30 下，能瞬間提神醒腦、促進末梢循環！"],
+  ["靈樞・小針解", "治未病", "節之交，三百六十五會，知其要者，一言而終，不知其要，流散無窮。", "全身關節經絡交會處多達三百六十五處，掌握了「氣血暢通、陰陽平衡」的要領，一句話就能貫通；不懂要領則容易抓不住重點。", "記住養生六字真言：「睡得香、排得暢、心情好」，這就是貫通全身三百六十五穴的總要領！"],
+  ["靈樞・邪氣臟腑病形", "調神養心", "憂愁恐懼則傷心；形寒寒飲則傷肺；以其兩寒相感，中外皆傷，故氣逆而上行；有所墮墜，惡血留內，若有所大怒，氣上而不下，積於脅下，則傷肝。", "憂愁恐懼傷心神，吹風喝冷飲傷肺氣，跌打瘀血或大怒氣逆則會傷及肝臟與兩側脅肋。", "生悶氣後若覺得兩側肋骨下方隱隱脹痛，按揉腳背大拇指與二趾間的「太衝穴」，能幫肝氣順暢降下來！"],
+  ["靈樞・壽夭剛柔", "陽氣為本", "牆基卑，高不及其地者，不滿三十而死；其有因加疾者，不及二十而死也……平人而氣勝形者壽；病而形肉脫，氣勝形者死，形勝氣者危矣。", "人只要內在元氣充足、精神飽滿（「氣勝形」），即使體型偏瘦也能健康長壽；相反地，若只有虛胖外表卻一動就喘（「形勝氣」），就需要趕緊鍛鍊補氣。", "衡量健康不是看體重計上的數字，而是看「氣足不足」——走路有風、說話有底氣、爬樓梯不喘，就是長壽體質！"],
+  ["靈樞・根結", "氣血養護", "太陽根於至陰，結於命門……陽明根於厲兌，結於顙大……少陽根於竅陰，結於窗籠。", "人體三條陽經都從腳趾末梢起根、上達頭面，把頭面與雙腳緊密連成一條氣血通道。", "頭暈疲倦時，搓熱雙腳腳趾與腳底，就能把頭部的氣血往下引導循環，頭腦立刻清爽！"],
+  ["靈樞・終始", "起居有常", "平人者不病，不病者，脈口、人迎應四時也，上下相應而俱往來也，六經之脈不結動也，本末之寒溫之相守司也。", "健康人的脈象順應四季、氣血上下流通不打結，身體各部位寒溫適宜。", "上熱下寒是現代人常見困擾，少吃冰冷、多泡腳、少熬夜，就能讓上下寒溫重新恢復和諧。"],
+  ["靈樞・經脈", "氣血養護", "手太陰肺經起於中焦，下絡大腸，還循胃口，上膈屬肺……", "肺經竟然是從胃部「中焦」起始的！這說明肺氣的充足與否，直接依賴脾胃消化食物所提供的營養精華（培土生金）。", "中醫說「培土生金」——想讓呼吸道與免疫力強壯，多吃山藥、蓮子、小米等健脾食物最有效！"],
+  ["靈樞・經脈", "氣血養護", "足陽明胃經……下膝臏中，下循脛外廉，下足跗，入中指內間……合於三里。", "大名鼎鼎的長壽第一大穴「足三里」就在膝蓋外側下方四橫指處，隸屬於足陽明胃經，常按能健脾胃、補元氣、強腿腳。", "古人說「常按足三里，勝吃老母雞」！每天早晚按揉左右腿的足三里穴各 2 分鐘，胃口好、腿腳有勁！"],
+  ["靈樞・經脈", "氣血養護", "足太陰脾經……上膝股內前廉，入腹，屬脾，絡胃……交出厥陰之前，上循入三陰交。", "小腿內側腳踝上方四橫指處的「三陰交穴」，是肝、脾、腎三條陰經交會的寶藏穴位，對養血、安神、調理脾胃與腎氣極有幫助。", "每天按揉小腿內側的「三陰交穴」1 分鐘，氣血雙補、幫助睡眠，男女老少都受用！"],
+  ["靈樞・經脈", "氣血養護", "足少陰腎經，起於小指之下，邪走足心，出於然谷之下……", "腳底前三分之一凹陷處的「湧泉穴」是腎經的起點，就像生命之泉從腳底湧出滋養全身。", "每晚睡前用雙手掌心輪流搓熱左右腳底的「湧泉穴」各 100 下，補腎安神、預防半夜腳抽筋！"],
+  ["靈樞・經脈", "氣血養護", "手厥陰心包經……循中指出其端……內關穴主心胸胃。", "手腕橫紋上方三橫指處的「內關穴」是護心安神的隨身法寶，胸悶心慌、暈車或胃不舒服時按壓它立刻舒緩。", "緊張失眠或坐車頭暈時，用大拇指按壓手腕內側的「內關穴」30 秒，心情與胃氣馬上平穩下來！"],
+  ["靈樞・經脈", "氣血養護", "督脈之別，名曰長強……實則脊強，虛則頭重，高搖之。", "背部脊柱兩側與中央的督脈支撐著人體的挺拔與精神，保持脊柱柔軟端正能預防腰背痠痛與頭暈。", "每天靠牆站立 5 分鐘（後腦勺、肩膀、臀部、小腿肚、腳跟貼牆），能矯正駝背、疏通背部督脈陽氣！"],
+  ["靈樞・營氣", "氣血養護", "故氣從太陰出，注手陽明，上行注足陽明，下行至跗上，注大指間，與太陰合，上行抵髀……此營氣之所行也，逆順之常也。", "人體十二經脈氣血按照固定順序首尾相接、日夜循環，就像永不疲倦的守護天使滋養每個器官。", "配合十二經脈氣血循環節奏作息（寅時肺經深睡、卯時大腸經排便、辰時胃經吃早餐），健康自然水到渠成！"],
+  ["靈樞・五十營", "起居有常", "漏水下一百刻，人氣亦五十營於身，一萬三千五百息，氣行五十營於身，水下百刻，日行二十八宿。", "人一天一夜呼吸約一萬三千五百次，每次平穩深長的呼吸都在推動氣血完成全身循環。", "放慢呼吸頻率！古人說「呼吸越慢越深長，壽命就越綿長」，每天靜坐練幾分鐘深慢呼吸吧。"],
+  ["靈樞・脈度", "氣血養護", "肺氣通於鼻，肺和則鼻能知臭香矣；心氣通於舌，心和則舌能知五味矣；肝氣通於目，肝和則目能辨五色矣；脾氣通於口，脾和則口能知五穀矣；腎氣通於耳，腎和則耳能聞五音矣。五臟不和，則七竅不通。", "五臟健康和諧時，鼻子靈敏、舌頭知味、眼睛明亮、胃口香甜、耳朵聽得清；若五臟失調，五官就會變得遲鈍。", "吃飯覺得飯菜香甜（脾和）、晚上睡得安穩（心和）、清晨呼吸順暢（肺和），就是五臟和諧的最佳寫照！"],
+  ["靈樞・師傳", "調神養心", "黃帝曰：臨病人，問所便，必先問其所苦，審其所好惡……入國問俗，入家問諱，上堂問禮，臨病人問所便。", "關心一個人要懂得「入鄉隨俗、體貼對方習慣」，用對方覺得最舒服、最方便接受的方式給予建議與照顧。", "照顧長輩或家人時，順著他們的口味與作息習慣慢慢微調，比強迫改變更能帶來健康與快樂！"],
+  ["靈樞・本臟", "調神養心", "心堅則臟安守固，心脆則善病消癉熱中；心端正則和利難傷，心偏傾則操持不一，無守司也。", "心氣堅定平和的人，五臟六腑都會跟著安穩固守；如果心緒容易搖擺焦慮，身體就容易產生虛火與不適。", "把心定在當下——吃飯時好好吃飯、散步時好好看風景，心不亂跑，五臟就安穩！"],
+  ["靈樞・本臟", "氣血養護", "肺堅則不病咳上氣，肺脆則苦病消癉易傷；肺端正則和利難傷，肺偏傾則胸偏痛也。", "肺氣充實強健的人不容易咳嗽氣喘，呼吸深沉有力，抗寒與抗病能力都特別好。", "每天清晨面向陽光做「擴胸深呼吸」10 次，就像給肺臟做一場清爽的森林浴！"],
+  ["靈樞・本臟", "氣血養護", "肝堅則臟安難傷，肝脆則善病消癉易傷；肝端正則和利難傷，肝偏傾則脅痛也。", "肝氣條達舒暢的人，情緒穩定、筋骨柔軟、睡眠香甜，不容易生悶氣。", "少生悶氣、多看綠色植物、晚上 11 點前躺平休息，就是養出「堅實端正之肝」的三大法寶。"],
+  ["靈樞・本臟", "飲食有節", "脾堅則臟安難傷，脾脆則善病消癉易傷；脾端正則和利難傷，脾偏傾則善滿善脹也。", "脾胃功能強健的人消化吸收好、不易腹脹水腫，全身肌肉與精神都充滿活力。", "養脾三寶：吃溫熱食物、細嚼慢嚥、餐後散步 15 分鐘，讓脾胃天天輕鬆愉快工作。"],
+  ["靈樞・本臟", "陽氣為本", "腎堅則不病腰背痛，腎脆則善病消癉易傷；腎端正則和利難傷，腎偏傾則苦腰尻痛也。", "腎氣充足強健的人，腰背挺拔有力、精力充沛、耳朵靈敏、牙齒堅固。", "養腎三寶：早睡不熬夜、注意後腰與腳底保暖、每天叩齒 36 下並吞下津液（中醫稱「玉液還丹」）。"],
+  ["靈樞・禁服", "治未病", "審察衛氣，為百病母，調其虛實，虛實乃止，瀉其血絡，血氣乃工。", "體表的「衛氣」（免疫力）是預防百病的根本，守住衛氣、疏通血絡，身體就能常保健康。", "天氣變化時及時添衣、保持運動微微出汗，就是守護體表「衛氣」最直接的方法。"],
+  ["靈樞・五色", "治未病", "察其澤夭，以觀成敗；察其浮沉，以知淺深；察其散搏，以知遠近；視色上下，以知病處。", "臉色「明潤光澤」代表正氣充足、恢復力強；臉色「枯槁暗沉」則提醒我們最近過勞或氣血不足，該好好休息調養了。", "每天早上洗臉後看看鏡子裡的氣色，給自己一個微笑，氣色紅潤光澤就是最好的健康勳章！"],
+  ["靈樞・玉版", "治未病", "夫病之始生也，極微極精，必先入結於皮膚。今良工皆稱曰：病成，名曰逆，則針石不能及，良藥不能及也。", "任何健康問題剛開始萌芽時都是「極微極精」的，只要在最初細微階段就及時調整作息與飲食，就能輕鬆化解。", "別忽視身體發出的微小疲勞訊號——早睡一小時、少吃一頓大餐，往往就能把大問題化解於無形。"],
+  ["靈樞・五味", "飲食有節", "五穀：粳米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果：棗甘，李酸，栗鹹，杏苦，桃辛。五畜：牛甘，犬酸，豬鹹，羊苦，雞辛。五菜：葵甘，韭酸，藿鹹，薤苦，蔥辛。", "《黃帝內經》為我們列出最天然的「五穀五果五畜五菜」營養寶典：稻米紅棗甘甜養脾，黑豆栗子微鹹補腎，蔥薑微辛宣肺。", "日常三餐多樣化搭配五穀、果實、蔬菜與適量肉類，天然食材就是大地賜予我們最好的養生寶庫！"],
+  ["靈樞・五味", "飲食有節", "肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。", "五臟各有所忌的過度口味：肝火旺時少吃辛辣，心臟與血壓不佳時少吃重鹹，胃酸過多脾胃不適時少吃過酸，腎臟與血糖不佳時少吃甜食。", "口味清淡就是最高級的保養！讓舌頭習慣食材原本的清香，五臟六腑都會變得更輕鬆。"],
+  ["靈樞・水脹", "氣血養護", "黃帝問於岐伯曰：水與膚脹、鼓脹、腸覃、石瘕、石水，何以別之？岐伯答曰：水始起也，目窠上微腫，如新臥起之狀，其頸脈動，時咳，陰股間寒，足脛腫，腹乃大，其水已成矣。", "早晨起床如果發現上下眼皮微微浮腫、小腿按壓有凹陷，往往是體內水濕代謝變慢的早期信號。", "早晨出現眼皮或小腿微腫時，晚餐少吃重鹹湯汁、白天喝點紅豆薏仁水並多快走運動，水濕很快就能代謝掉。"],
+  ["靈樞・賊風", "調神養心", "志意不治，故病不可愈……若有故邪而不病者，何也？岐伯曰：此皆嘗有所傷於濕氣，藏於血脈之中……", "保持心情開朗、意志堅定，同時注意居家環境乾燥通風、避免潮濕，就能讓身心遠離各種慢性痠痛。", "陰雨天時打開除濕機保持室內乾爽，晴天時開窗通風曬被子，居家乾爽暖和，筋骨就不會鬧脾氣。"],
+  ["靈樞・九針論", "起居有常", "形樂志苦，病生於脈；形苦志樂，病生於筋；形樂志樂，病生於肉；形苦志苦，病生於咽嗌。", "身心平衡是健康的最高原則：有勞有逸、有喜有靜，既不整天躺著不動，也不整天過度操勞憂愁。", "每天「適度運動 30 分鐘 ＋ 靜心閱讀或聽音樂 30 分鐘 ＋ 開懷大笑幾次」，身心就完美平衡了！"],
+  ["靈樞・九針論", "氣血養護", "心主脈，肺主皮，肝主筋，脾主肉，腎主骨。", "《黃帝內經》著名的「五臟主五體」對應表：心管血脈、肺管皮膚、肝管筋脈、脾管肌肉、腎管骨骼。", "想讓皮膚好就養肺（吃百合銀耳），筋骨柔軟就養肝（早睡伸展），肌肉結實就養脾（好好吃飯），骨骼強健就養腎（曬太陽補腎）！"],
+  ["靈樞・歲露論", "順應四時", "人與天地相參也，與日月相應也。故月滿則海水西盛，人血氣積，肌肉充，皮膚致，毛髮堅，腠理郄，煙垢著，當是之時，雖遇賊風，其入淺不深。", "月亮圓滿時大海潮水澎湃，人體的氣血與肌肉也最飽滿充實、抵抗力最強；月底無月時氣血相對內斂，更要注意防風保暖。", "順應大自然日月潮汐的節律生活，人與天地同頻，健康就會自然而然伴隨左右。"],
+  ["靈樞・歲露論", "治未病", "乘年之衰，逢月之空，失時之和，因為賊風所傷，是謂三虛。", "當人剛好處於疲勞體虛、又遇到氣候劇烈變化還忘記加衣服時，最容易感冒生病。", "熬夜加班或長途旅行後身體正處於「體虛期」，這時候特別要注意保暖、多喝溫水、早點休息！"],
+  ["靈樞・大惑論", "起居有常", "衛氣不得入於陰，常留於陽。留於陽則陽氣滿，陽氣滿則陽蹺盛，不得入於陰則陰氣虛，故目不瞑矣。", "晚上睡不著的根本原因，在於白天過度興奮的「陽氣」到了晚上還停留在外面、沒有順利回到體內陰分休息。", "睡前 1 小時把燈光調暗、放下手機、用溫水泡腳，就是在溫柔地告訴身體：「天黑了，陽氣該回家睡覺囉！」"],
+  ["靈樞・癰疽", "飲食有節", "五穀入於胃也，其糟粕、津液、宗氣分為三隧。故宗氣積於胸中，出於喉嚨，以貫心脈，而行呼吸焉。", "五穀食物轉化的「宗氣」積聚在胸中，推動著心臟跳動與肺臟呼吸，是我們說話發聲與血液循環的總動力。", "早餐一定要吃溫熱的五穀主食（如燕麥粥、雜糧饅頭、地瓜稀飯），宗氣足了，一整天說話有底氣、心跳穩健！"],
+  ["素問・上古天真論", "調神養心", "所以能年皆度百歲而動作不衰者，以其德全不危也。", "上古時代懂得養生的人之所以個個都能活到百歲以上而且手腳依然靈活不衰老，是因為他們順應自然規律、內心平和有德，從不冒險透支自己（「以其德全不危也」）。", "「德全不危」——心存善念、生活有節、不貪不躁，就是《黃帝內經》第一篇送給我們最珍貴的百歲長壽總結！"],
+  ["素問・上古天真論", "起居有常", "女子三七，腎氣平均，故真牙生而長極；四七，筋骨堅，髮長極，身體盛壯；五七，陽明脈衰，面始焦，髮始墮；六七，三陽脈衰於上，面皆焦，髮始白；七七，任脈虛，太衝脈衰少，天癸竭，地道不通，故形壞而無子也。", "女性過了三十五歲（五七），胃經陽明脈氣血開始自然轉弱，臉色容易暗沉、掉髮增加；四十二歲（六七）開始出現白髮。提前照顧好脾胃陽明脈與肝腎氣血，就能大幅延緩這些老化現象。", "三十五歲後想凍齡，關鍵在「健脾胃、養氣血」！多吃山藥、紅棗、黑芝麻，少喝冰冷飲品，氣色自然紅潤年輕。"],
+  ["素問・上古天真論", "起居有常", "丈夫三八，腎氣平均，筋骨勁強，故真牙生而長極；四八，筋骨隆盛，肌肉滿壯；五八，腎氣衰，髮墮齒槁；六八，陽氣衰竭於上，面焦，髮鬢頒白；七八，肝氣衰，筋不能動；八八，天癸竭，精少，腎臟衰，形體皆極，則齒髮去。", "男性在三十二歲（四八）達到筋骨肌肉最健壯的巔峰，四十歲（五八）後腎氣開始逐漸下降，五十六歲（七八）肝氣漸衰、筋骨容易僵硬。中年後注重養腎護肝、每天拉筋散步，就能保持身手矯健。", "男士過了四十歲別再硬拚熬夜應酬，每天拉拉筋、早點睡覺養肝腎，到了七八十歲依然耳聰目明、腿腳有力！"],
+  ["素問・上古天真論", "調神養心", "其次有賢人者，法則天地，象似日月，辨列星辰，逆從陰陽，分別四時，將從上古合同於道，亦可使益壽而有極時。", "懂得效法天地日月規律、順應四季陰陽變化來生活的人，就是「賢人」，這樣做也能顯著延長健康壽命。", "不用遠離塵世當隱士，只要在日常生活中跟著太陽作息、順著季節穿衣吃飯，人人都能當長壽的賢人！"],
+  ["素問・四氣調神大論", "調神養心", "春三月……生而勿殺，予而勿奪，賞而勿罰，此春氣之應，養生之道也。", "春天萬物生發，人的心情也要跟著寬容鼓勵，多給予讚美與支持、少責備打壓，讓生機蓬勃舒展。", "春天對家人和同事多說讚美鼓勵的話，少一點挑剔指責，別人的心情開朗了，自己的肝氣也跟著舒暢！"],
+  ["素問・四氣調神大論", "陽氣為本", "夏三月……使華英成秀，使氣得泄，若所愛在外，此夏氣之應，養長之道也。", "夏天要讓體內的陽氣像花朵一樣充分綻放、適度隨著微汗排出體外，不要整天悶在室內吹冷氣壓抑陽氣。", "夏天傍晚太陽下山後去快走或跳廣場舞 30 分鐘，讓身體出點暢快的微汗，能把體內積存的寒濕一次排光！"],
+  ["素問・四氣調神大論", "起居有常", "秋三月……使志安寧，以緩秋刑，收斂神氣，使秋氣平，無外其志，使肺氣清，此秋氣之應，養收之道也。", "秋天草木凋零容易讓人感傷，此時要收斂浮躁的情緒、保持內心平靜，就能減緩秋燥肅殺之氣對肺臟的影響。", "秋天最適合靜心閱讀、聽古典音樂、喝杯百合雪梨茶，心靜肺清，秋冬就不容易咳嗽過敏。"],
+  ["素問・四氣調神大論", "陽氣為本", "冬三月……使志若伏若匿，若有私意，若已有得，去寒就溫，無泄皮膚，使氣亟奪，此冬氣之應，養藏之道也。", "冬天要像珍藏寶物一樣把心神與陽氣藏好，遠離寒冷、親近溫暖，不要大冷天劇烈運動大汗淋漓把陽氣漏掉。", "冬天進補不如先「閉藏」——早睡晚起、戴好圍巾帽子、睡前泡腳，把陽氣好好存進腎臟裡！"],
+  ["素問・生氣通天論", "陽氣為本", "陽氣者，煩勞則張，精絕，辟積於夏，使人煎厥；目盲不可以視，耳閉不可以聽，潰潰乎若壞都，汩汩乎不可止。", "如果過度操勞煩躁，陽氣就會亢奮外張、耗盡體內陰精，尤其是酷熱的夏天更容易引起頭暈眼花、耳鳴血壓飆升（煎厥）。", "大熱天或工作忙碌時，千萬別硬撐過勞！感覺心煩頭暈就趕緊停下來到陰涼處喝水休息，保護心腦血管平安。"],
+  ["素問・生氣通天論", "陽氣為本", "陽氣者，大怒則形氣絕，而血菀於上，使人薄厥。", "人如果暴跳如雷大發脾氣，全身氣血就會猛烈往上衝到腦部，造成血壓驟升、頭暈甚至昏厥（薄厥），非常危險。", "高血壓或心腦血管比較敏感的朋友，切記「戒怒」二字！遇到再氣的事先坐下來深呼吸，平安健康比輸贏重要一萬倍。"],
+  ["素問・生氣通天論", "起居有常", "因於寒，欲如運樞，起居如驚，神氣乃浮。", "天氣寒冷時人體的陽氣就像門軸一樣應該在體內安穩運轉，如果作息驚擾不定、熬夜受寒，神氣就會浮散不固。", "天冷時作息越規律越好，準時吃飯、準時睡覺，讓陽氣安穩守在體內溫暖全身。"],
+  ["素問・生氣通天論", "起居有常", "因於暑，汗，煩則喘喝，靜則多言，體若燔炭，汗出而散。", "夏天感受暑熱時，往往會心煩氣喘、身體發燙，只要及時降溫並讓汗液順暢排出，暑熱就能散去。", "盛夏多喝溫熱的綠豆湯、烏梅湯或冬瓜湯生津消暑，切忌猛灌冰水反而把暑熱鎖在體內。"],
+  ["素問・生氣通天論", "飲食有節", "因於濕，首如裹，濕熱不攘，大筋緛短，小筋弛長，緛短為拘，弛長為痿。", "體內濕氣太重時，頭會覺得沉重好像被濕毛巾裹住一樣（首如裹），四肢關節也容易緊繃痠軟無力。", "覺得頭重腳重、起床昏沉時，少吃甜食冰品，煮點薏仁茯苓陳皮水喝，幫身體除掉濕氣立刻神清氣爽！"],
+  ["素問・生氣通天論", "起居有常", "因於氣，為腫，四維相代，陽氣乃竭。", "如果長期過度勞累導致元氣虧虛、氣機運行不暢，四肢就容易輪流出現浮腫無力。", "每天傍晚抬腿 10 分鐘、輕輕拍打小腿內外側，幫助下肢氣血回流，消除整天的疲勞水腫。"],
+  ["素問・生氣通天論", "陽氣為本", "陽強不能密，陰氣乃絕；陰平陽秘，精神乃治。", "只有陽氣浮躁亢盛卻不能固密守住，陰精很快就會被烤乾；唯有陰精平和、陽氣固密，身心才能長治久安。", "晚上睡覺容易盜汗心煩的朋友，往往就是「陽不密、陰不足」，少吃辛辣燒烤、早睡滋陰就能改善。"],
+  ["素問・金匱真言論", "順應四時", "故春善病鼽衄，仲夏善病胸脅，長夏善病洞泄寒中，秋善病風瘧，冬善病痺厥。", "四季各有好發的小毛病：春天易流鼻血過敏，盛夏易胸悶心煩，長夏梅雨季易腹瀉腸胃不適，秋天易感冒發冷熱，冬天易關節痠痛手腳冰冷。", "提前一週做季節保養：梅雨季多吃生薑健脾防腹瀉，立秋後多喝溫水潤肺防秋燥，冬天多泡腳暖腰防關節痛。"],
+  ["素問・金匱真言論", "氣血養護", "精明五色者，氣之華也……五臟六腑，一逆一從，陰陽表裡，雌雄之紀，藏之心意，合心於精。", "五臟六腑互相連通呼應，平日懂得愛惜精氣、調和表裡，健康就能長久穩固。", "把養生融入三餐四季的細節裡，不刻意、不焦慮，日積月累就是最強大的健康護城河。"],
+  ["素問・陰陽應象大論", "陽氣為本", "積陽為天，積陰為地。陰靜陽躁，陽生陰長，陽殺陰藏。陽化氣，陰成形。", "陽氣主掌動態、溫暖與能量轉化（陽化氣），陰精主掌安靜、滋潤與形體物質（陰成形），動靜相濟才能生生不息。", "動能生陽（散步、打太極讓氣血活絡），靜能養陰（靜坐、熟睡滋養五臟），每天動靜各半最養生！"],
+  ["素問・陰陽應象大論", "治未病", "味歸形，形歸氣，氣歸精，精歸化。精食氣，形食味，化生精，氣生形。", "食物的營養滋養形體，形體依靠元氣活動，元氣與精血相互轉化滋生，可見飲食營養與呼吸元氣是生命運作的兩大基石。", "好好吃飯＋好好呼吸，這兩件看似最平常的事，正是滋養生命精氣神最核心的源泉。"],
+  ["素問・陰陽應象大論", "飲食有節", "壯火之氣衰，少火之氣壯。壯火食氣，氣食少火。壯火散氣，少火生氣。", "過度燥熱刺激的食物與藥物（壯火）反而會消耗人體元氣；而溫和持久的陽光、溫水與溫補食材（少火）才能真正生發元氣！", "進補講究「溫潤平補」（少火生氣），吃點山藥、紅棗、小米粥最養人；切忌狂吃燥熱辛辣大補（壯火散氣）反而上火傷身。"],
+  ["素問・陰陽應象大論", "飲食有節", "氣味辛甘發散為陽，酸苦湧泄為陰。", "辛辣甘甜的食物能幫助陽氣向外發散（如生薑蔥白驅寒），酸味苦味的食物能幫助清熱收斂向內沉降（如烏梅苦瓜降火）。", "受寒打噴嚏時喝碗「薑絲紅糖水」（辛甘發散驅寒）；上火口乾時喝杯「烏梅冰糖飲」（酸甘化陰生津），順應性味超靈驗！"],
+  ["素問・陰陽應象大論", "順應四時", "東方生風，風生木，木生酸，酸生肝，肝生筋，筋生心，肝主目。", "春風、草木、酸味、肝臟、筋脈與眼睛屬於同一條生命能量線，彼此滋養呼應。", "春天多看綠色風景、做伸展拉筋操、吃點綠色時蔬，能同時滋養肝臟、筋骨與雙眼！"],
+  ["素問・陰陽應象大論", "順應四時", "南方生熱，熱生火，火生苦，苦生心，心生血，血生脾，心主舌。", "夏熱、陽光、微苦、心臟、血脈與舌頭緊密相連，心氣旺盛則血脈流暢、口味靈敏。", "夏天中午小睡片刻養心神，偶爾吃點蓮子心或苦瓜清心火，整個夏天都不會心煩氣躁。"],
+  ["素問・陰陽應象大論", "順應四時", "中央生濕，濕生土，土生甘，甘生脾，脾生肉，肉生肺，脾主口。", "大地、甘甜、脾胃、肌肉與嘴唇相互呼應，脾胃健康則吃飯香甜、肌肉結實有力。", "天然的甘甜（南瓜、紅薯、山藥、紅棗）最養脾胃，而精製白糖甜點則會生濕傷脾，選對「甘味」差很多！"],
+  ["素問・陰陽應象大論", "順應四時", "西方生燥，燥生金，金生辛，辛生肺，肺生皮毛，皮毛生腎，肺主鼻。", "秋燥、微辛、肺臟、皮膚毛髮與鼻子彼此相通，肺氣清潤則皮膚光澤、呼吸通暢。", "換季容易鼻過敏或皮膚乾癢的朋友，平時多吃百合、銀耳、白蘿蔔潤肺，皮膚與鼻子都會舒服許多。"],
+  ["素問・陰陽應象大論", "順應四時", "北方生寒，寒生水，水生鹹，鹹生腎，腎生骨髓，髓生肝，腎主耳。", "冬寒、流水、微鹹、腎臟、骨骼腦髓與耳朵相互連通，腎精充足則骨骼強健、耳聰目明。", "黑豆、黑芝麻、核桃與海帶是天然的補腎佳品，冬天適量食用能強健骨骼、溫暖手腳。"],
+  ["素問・陰陽應象大論", "起居有常", "故天有精，地有形；天有八紀，地有五里，故能為萬物之父母。清陽上天，濁陰歸地，是故天地之動靜，神明為之綱紀，故能以生長收藏，終而復始。", "大自然有春分秋分等八個節氣綱紀，萬物順著生長收藏循環不息，人順應節氣養生就能生機永駐。", "跟著二十四節氣過日子，每個節氣吃當季盛產的蔬果（「不時不食」），既新鮮又最符合天地能量！"],
+  ["素問・陰陽離合論", "氣血養護", "聖人南面而立，前曰廣明，後曰太衝，太衝之地，名曰少陰，少陰之上，名曰太陽。", "人體前後上下經脈相互呼應，前胸腹部有任脈與足陽明胃經，後背有督脈與足太陽膀胱經，前後平衡則身姿挺拔。", "坐著看電視或滑手機時別長期癱軟在沙發上，保持腰背自然挺直，前後經脈氣血才不會被折住！"],
+  ["素問・陰陽別論", "起居有常", "所謂生陽死陰者，肝之心謂之生陽，心之肺謂之死陰……謹熟陰陽，無與眾謀。", "五臟之間氣血相生相助叫做「生陽」，代表生命力蓬勃向上，平日保持心情開朗就能促進五臟生機。", "木生火、火生土、土生金、金生水、水生木——保持好心情（疏肝木），五臟就能一環扣一環地彼此滋養！"],
+  ["素問・靈蘭秘典論", "氣血養護", "脾胃者，倉廩之官，五味出焉。大腸者，傳道之官，變化出焉。小腸者，受盛之官，化物出焉。", "脾胃負責消化吸收，小腸負責分清泌濁，大腸負責排出糟粕，這三者合作無間，全身營養才源源不斷。", "每天早上 5 點到 7 點是大腸經當令，起床後喝一杯溫開水順時針揉揉肚子，最容易順暢排便！"],
+  ["素問・六節藏象論", "順應四時", "五日謂之候，三候謂之氣，六氣謂之時，四時謂之歲，而各從其主治焉。", "古人把五天定為一候，三候（十五天）為一個節氣，六個節氣為一季，四季為一年，每五天自然氣候都在細微變化。", "多留意窗外花草樹木與微風溫度的細微變化，順勢增減衣物，就是與大自然同頻呼吸的養生藝術。"],
+  ["素問・六節藏象論", "氣血養護", "肺者，氣之本，魄之處也，其華在毛，其充在皮，為陽中之太陰，通於秋氣。", "肺是全身元氣運轉的根本，肺氣充足則皮膚細膩有光澤、抵禦外感風寒的能力強。", "每天清晨做 10 次「深吸氣、慢吐氣」，把濁氣徹底吐光、吸進新鮮氧氣，肺氣強健就不容易感冒。"],
+  ["素問・六節藏象論", "氣血養護", "腎者，主蟄，封藏之本，精之處也，其華在髮，其充在骨，為陰中之少陰，通於冬氣。", "腎就像冬天冬眠儲藏能量的寶庫，珍藏著生命的先天精華，決定了頭髮烏黑程度與骨骼堅固程度。", "想讓頭髮烏黑、牙齒穩固、腰腿有力，記住養腎口訣：「晚上十一點前睡覺，睡前溫水泡腳，日常多吃黑色食物。」"],
+  ["素問・五臟生成", "氣血養護", "心之合脈也，其榮色也，其主腎也。肺之合皮也，其榮毛也，其主心也。肝之合筋也，其榮爪也，其主肺也。脾之合肉也，其榮唇也，其主肝也。腎之合骨也，其榮髮也，其主脾也。", "五臟與外在形體一一對應：看臉色知心血，看皮膚知肺氣，看指甲知肝血，看嘴唇知脾胃，看頭髮知腎精。", "不用複雜儀器，每天照鏡子看看自己的臉色、嘴唇、指甲與頭髮，就能輕鬆掌握五臟的健康狀態！"],
+  ["素問・五臟生成", "氣血養護", "諸脈者皆屬於目，諸髓者皆屬於腦，諸筋者皆屬於節，諸血者皆屬於心，諸氣者皆屬於肺，此四支八溪之朝夕也。", "全身血脈皆匯通於眼目，骨髓皆匯聚於腦海，筋脈皆連結於關節，血液皆由心主宰，元氣皆由肺掌管。", "閉目養神 3 分鐘，就能讓全身匯聚於眼目的血脈得到寶貴的休息，同時滋養心血與肝血！"],
+  ["素問・五臟別論", "飲食有節", "所謂五臟者，藏精氣而不瀉也，故滿而不能實；六腑者，傳化物而不藏，故實而不能滿也。所以然者，水穀入口，則胃實而腸虛；食下，則腸實而胃虛。故曰實而不滿，滿而不實也。", "五臟要保持精氣充盈但不能塞滿濁物（滿而不實），六腑則要像接力賽一樣有進有出、不能一直塞滿積食（實而不滿）。", "上一餐還沒消化完就不要急著吃下一頓！讓胃腸有空檔排空休息，消化力才會永遠保持年輕。"],
+  ["素問・異法方宜論", "起居有常", "東方之域，天地之所始生也。魚鹽之地，海濱傍水，其民食魚而嗜鹹，皆安其處，美其食。", "居住在沿海地區的人喜歡吃魚類海鮮，但長期吃太鹹容易使血脈凝滯，搭配清淡蔬果就能平衡。", "愛吃海鮮與重口味菜餚時，多搭配青菜、冬瓜或喝杯淡綠茶，既享美味又平衡鹽分。"],
+  ["素問・異法方宜論", "陽氣為本", "北方者，天地所閉藏之域也。其地高陵居，風寒冰冽，其民樂野處而乳食，臟寒生滿病，其治宜灸焫。", "氣候寒冷地區或平時愛吹冷氣喝冰飲的人，容易「臟寒生滿病」（肚子冷痛脹氣），最適合用「灸焫」（艾灸或熱敷溫灸）來溫暖散寒。", "肚子冷痛、女性經期不適或手腳冰冷時，用熱水袋或暖暖包熱敷肚臍下方「關元穴」15 分鐘，溫暖立刻傳遍全身！"],
+  ["素問・移精變氣論", "調神養心", "中古之治病，至而治之，湯液十日，以去八風五痺之病，十日不已，治以草蘇草荄之枝，本末為助，標本已得，邪氣乃服。", "當外感風寒剛出現時，及時用溫和的藥膳湯飲調理十天左右，配合充足休息，很快就能驅散病邪恢復元氣。", "感冒初期煮一碗「蔥白生薑豆豉湯」趁熱喝下蓋被休息，往往不用吃重藥就能輕鬆化解風寒。"],
+  ["素問・湯液醪醴論", "治未病", "帝曰：上古聖人作湯液醪醴，為而不用，何也？岐伯曰：自古聖人之作湯液醪醴者，以為備耳！……中古之世，道德稍衰，邪氣時至，服之萬全。", "上古之人因為身心恬淡、作息規律，所以藥湯備而不用；現代人偶爾難免受風寒勞累，及時用溫和食療藥膳調理也能很快恢復。", "平時廚房裡常備生薑、紅棗、陳皮、枸杞、山藥這「養生五寶」，隨時都能煮出溫暖全家的保健茶飲！"],
+  ["素問・玉版論要", "治未病", "色夭面脫，不治，百日盡已……神轉不回，回則不轉，乃失其機。", "精神意志要像江河流水一樣勇往直前、充滿希望（「神轉不回」），切忌消極沉淪放棄自己。", "只要心裡有希望、臉上有笑容，身體的每一顆細胞都會跟著充滿向上的生命力！"],
+  ["素問・診要經終論", "順應四時", "正月二月，天氣始方，地氣始發，人氣在肝；三月四月，天氣正方，地氣定發，人氣在脾；五月六月，天氣盛，地氣高，人氣在頭；七月八月，陰氣始殺，人氣在肺；九月十月，陰氣始冰，地氣始閉，人氣在心；十一月十二月，冰復，地氣合，人氣在腎。", "一年十二個月，人體的氣血重心也隨著天地節氣每月輪流巡行肝、脾、頭、肺、心、腎，順時保養事半功倍。", "年初護肝、春夏健脾、夏至養心、立秋潤肺、深秋安神、隆冬補腎，跟著月曆過出最健康的一年！"],
+  ["素問・脈要精微論", "調神養心", "持脈有道，虛靜為保。", "把脈與觀察自己身心狀態的秘訣只有四個字：「虛靜為保」——把心靜下來、放下雜念，才能聽見身體最真實的聲音。", "每天睡前平躺在床上靜默 3 分鐘，從頭到腳感受身體哪裡緊繃就溫柔放鬆它，這是最棒的自我療癒。"],
+  ["素問・脈要精微論", "氣血養護", "心脈搏堅而長，當病舌卷不能言；其耎而散者，當消環自己。", "心脈跳動柔和從容（耎而散）代表心氣平和、恢復力好，凡事不急躁、不生悶氣，心脈自然柔和長壽。", "說話放慢語速、走路放緩步伐、遇事不著急上火，心跳平穩從容的人最長壽！"],
+  ["素問・脈要精微論", "起居有常", "五臟者，中之守也。中盛藏滿，氣勝傷恐者，聲如從室中言，是中氣之濕也。", "五臟是守衛身體內部的核心，如果說話聲音低沉悶重、好像在甕裡講話一樣，往往是體內濕氣偏重、中氣不足。", "說話時丹田微微用力、多做深呼吸與快走運動，排掉體內濕氣，聲音就會變得清亮有精神！"],
+  ["素問・脈要精微論", "起居有常", "彼春之暖，為夏之暑，彼秋之忿，為冬之怒，四變之動，脈與之上下。", "春暖、夏暑、秋涼、冬寒四季更替，人體氣血也跟著上下浮沉，懂得順應變化就不容易受天氣影響。", "每次寒流來襲或氣溫驟降前，提早一天把保暖衣物拿出來備好，讓身體平穩過渡溫差。"],
+  ["素問・平人氣象論", "氣血養護", "平人之常氣稟於胃，胃者，平人之常氣也，人無胃氣曰逆，逆者死。", "健康人平和的元氣全都源自於「胃氣」，只要消化吸收好、三餐有胃口，身體就有源源不斷的生命力。", "保護胃氣四大禁忌：不吃過冰食物、不暴飲暴食、不邊生氣邊吃飯、不三餐不定時。"],
+  ["素問・平人氣象論", "順應四時", "春胃微弦曰平……夏胃微鉤曰平……長夏胃微耎弱曰平……秋胃微毛曰平……冬胃微石曰平。", "不論春夏秋冬哪個季節，健康狀態都有一個共同底色——「有胃氣」（柔和從容），任何保養都不能傷害脾胃消化功能。", "買保健品或喝草藥茶之前先問自己：喝了會不會胃寒腹脹？會傷脾胃的東西再貴也別亂吃！"],
+  ["素問・玉機真藏論", "順應四時", "春脈者肝也，東方木也，萬物之所以始生也，故其氣來，耎弱輕虛而滑，端直以長，故曰弦，反此者病。", "春天的氣血就像剛發芽的柳枝一樣柔軟舒展、富有生機，人的心情與筋骨也應該像春柳一樣柔和伸展。", "每天早上起床做一組「伸懶腰＋左右側彎腰」動作，就像春天的樹枝向陽光伸展，疏通肝膽經超舒服！"],
+  ["素問・玉機真藏論", "調神養心", "大骨枯槁，大肉陷下，胸中氣滿，喘息不便，內痛引肩項，身熱脫肉破䐃，真臟見，十月之內死。", "長期過度勞累、營養不良導致肌肉消瘦、胸悶氣喘，是身體嚴重透支的警訊，務必立刻放下重擔好好休養。", "身體是革命的本錢！工作永遠做不完，覺得喘不過氣時一定要勇敢給自己放假休息。"],
+  ["素問・三部九候論", "治未病", "帝曰：何以知病之所在？岐伯曰：察九候獨小者病，獨大者病，獨疾者病，獨遲者病，獨熱者病，獨寒者病，獨陷下者病。", "人體身上哪個部位「特別冷、特別熱、特別緊繃或特別痠痛」（獨異之處），往往就是氣血失衡的所在。", "摸摸自己的肚子、腰部與膝蓋：哪裡摸起來特別冰涼，就每天用掌心搓熱或熱敷那裡，讓全身溫度均勻溫暖！"],
+  ["素問・經脈別論", "起居有常", "夜行則喘出於腎，淫氣病肺。有所墮恐，喘出於肝，淫氣害脾。有所驚恐，喘出於肺，淫氣傷心。度水跌仆，喘出於腎與骨。", "熬夜不睡或深夜奔波最傷腎氣與肺氣，而受驚跌倒則容易驚擾心肝氣血。", "盡量減少深夜外出奔波，晚上安安靜靜待在家裡休息養神，就是對腎臟與肺臟最好的保護。"],
+  ["素問・臟氣法時論", "順應四時", "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、蔥皆辛。", "《黃帝內經》精彩的「五臟食療搭配表」：養肝適合吃粳米、紅棗等甘味補脾（培土榮木）；養腎適合用蔥薑微辛溫通腎陽。", "燉雞湯時放幾片生薑、幾顆紅棗與山藥，甘辛相合、溫潤補氣，全家大小喝了都暖胃強身！"],
+  ["素問・宣明五氣", "調神養心", "五精所並：精氣並於心則喜，並於肺則悲，並於肝則憂，並於脾則畏，並於腎則恐，是謂五並，虛而相並者也。", "當某個臟腑氣血偏虛、精氣偏聚時，人就容易產生對應的情緒傾向（例如心氣足則常歡喜，肺氣虛則易感傷）。", "如果最近莫名愛嘆氣、容易感傷，試著吃點山藥百合粥補益肺氣，心胸很快就會重新開朗起來！"],
+  ["素問・血氣形志", "氣血養護", "夫人之常數，太陽常多血少氣，少陽常少血多氣，陽明常多氣多血，少陰常少血多氣，厥陰常多血少氣，太陰常多氣少血，此天之常數。", "人體十二經脈各有氣血多寡的特點，其中「陽明經（胃與大腸經）」多氣多血，是後天補養氣血最關鍵的通道。", "拍打大腿前側的胃經與手臂外側的大腸經（曲池穴、手三里），能同時激發「多氣多血」的陽明經能量！"],
+  ["素問・寶命全形論", "陽氣為本", "木敷者，其葉發；病深者，其聲噦。人有此三者，是謂壞府，毒藥無治，短針無取，此皆絕皮傷肉，血氣爭黑。", "大自然樹木根深葉茂才能枝繁葉綠；人體也是如此，五臟根基深厚，外表才會紅潤有光澤。", "養生要從「根」養起——脾胃與腎就是人體的樹根，吃好睡好把根養壯，臉色與精神自然枝繁葉茂！"],
+  ["素問・八正神明論", "治未病", "法往古者，先知《針經》也。驗於來今者，先知日之寒溫，月之虛盛，以候氣之浮沉，而調之於身，觀其立有驗也。", "養生要懂得觀察當天的氣溫冷暖與月亮圓缺，隨時微調穿衣與作息，身體立刻就能感受到舒暢。", "出門前花五秒鐘看看天氣預報溫度，早晚涼就多帶件背心，簡單小動作就能省去大麻煩。"],
+  ["素問・離合真邪論", "治未病", "聖人之起度數，必應於天地……吸則內針，無令氣忤，靜以久留，無令邪布，吸則轉針，以得氣為故，候呼引針，呼盡乃去。", "順應一呼一吸的節奏來調理氣血，呼氣時全身放鬆、吸氣時能量充盈，呼吸之間就是最好的氣功。", "每天早晚練習「腹式呼吸」3 分鐘：吸氣時肚子慢慢鼓起，吐氣時肚子慢慢收回，五臟六腑都在做溫柔按摩！"],
+  ["素問・通評虛實論", "飲食有節", "黃帝曰：乳子而病熱，脈懸小者何如？岐伯曰：手足溫則生，寒則死。", "不論大人小孩，只要手心腳心保持溫暖（「手足溫則生」），就代表陽氣能夠順暢到達四肢末梢，生命力旺盛！", "每天摸摸自己和家人的手腳溫度：手腳暖呼呼就是陽氣充足的好兆頭；若常冰涼，記得多喝薑棗茶、多泡腳！"],
+  ["素問・太陰陽明論", "飲食有節", "食飲不節，起居不時者，陰受之……陰受之則入五臟，入五臟則瞋滿閉塞，下為飧泄，久為腸澼。", "暴飲暴食、三餐不定時與熬夜，最直接傷害脾胃與五臟，容易引起腹脹消化不良與慢性腸胃炎。", "腸胃最喜歡「準時上班、準時下班」！每天固定時間吃三餐、睡前不吃宵夜，胃病永遠不找你。"],
+  ["素問・陽明脈解", "起居有常", "四肢者，諸陽之本也……陽明主肉，其脈血氣盛，邪客之則熱，熱甚則惡火。", "脾胃陽明經主掌全身肌肉，當飲食積熱時人會覺得燥熱口渴，此時吃清淡蔬果就能降火。", "吃多了燒烤油炸覺得口乾舌燥時，吃根小黃瓜或喝杯白蘿蔔湯，清涼解膩又順氣。"],
+  ["素問・熱論", "飲食有節", "病熱少愈，食肉則復，多食則遺，此其禁也。", "《黃帝內經》著名的「食復」禁忌：發燒或感冒剛退燒好轉時，千萬不要立刻大吃大喝油膩肉類，否則餘熱未清很容易再次復發！", "感冒剛痊癒的前三天，飲食務必清淡（稀飯、青菜、蒸蛋），等脾胃完全恢復力氣再正常進食，才不會二次感冒。"],
+  ["素問・刺熱", "治未病", "太陽之脈，色榮顴骨，熱病也……病雖未發，見赤色者刺之，名曰治未病。", "臉頰顴骨無故泛紅發燙往往是體內有虛熱或外感初期的徵兆，及早多喝溫水休息就能化解於無形。", "臉上突然出現異常潮紅或小紅疹時，先檢視是不是熬夜或吃太燥熱，及時清淡飲食就能恢復清爽。"],
+  ["素問・評熱病論", "起居有常", "邪之所湊，其氣必虛。陰虛者，陽必湊之，故少氣時熱而汗出也。", "熬夜消耗陰精導致「陰虛」的人，容易出現午後潮熱、睡覺盜汗與口乾舌燥，早睡滋陰是根本之道。", "睡覺容易流汗醒來（盜汗）的朋友，少吃辣椒與補藥，多吃黑豆、蓮子、百合、麥冬滋養陰液。"],
+  ["素問・逆調論", "起居有常", "胃不和則臥不安……夫不得臥，臥則喘者，是水氣之客也。", "晚上睡不好主要有兩個原因：一是晚餐吃太飽消化不良（「胃不和則臥不安」），二是體內水濕停滯影響心肺呼吸。", "晚餐七分飽、睡前兩小時少喝大量濃茶咖啡，讓腸胃與心肺都安靜下來，一覺睡到自然醒。"],
+  ["素問・瘧論", "順應四時", "夏傷於暑，秋必痎瘧……夫風之與寒也，相似而形之，獨寒者，則為寒瘧；但熱者，則為溫瘧。", "夏天貪涼吹冷氣、吃冰棒累積在體內的寒濕，往往會潛伏到秋天轉涼時才爆發出來。", "三伏天與盛夏時節少吃冰品、冷氣調在 26～27 度最舒適，夏天不貪涼，秋冬少生病！"],
+  ["素問・咳論", "起居有常", "五臟六腑皆令人咳，非獨肺也。……乘秋則肺先受邪，乘春則肝先受之，乘夏則心先受之，乘至陰則脾先受之，乘冬則腎先受之。", "不同季節的咳嗽往往與對應臟腑有關：春天咳嗽多兼肝火，夏天咳嗽多兼心熱，秋天咳嗽多兼肺燥，冬天咳嗽多兼腎寒。", "秋天乾咳無痰適合吃川貝燉水梨潤燥；冬天受寒咳嗽白痰多則適合喝生薑陳皮水溫肺化痰！"],
+  ["素問・舉痛論", "陽氣為本", "寒氣客於經脈之中，與炅氣相薄則脈滿，滿則痛而不可按也。", "寒氣侵入血管經絡時，會使氣血凝滯不通，出現劇烈疼痛、按壓更痛；一旦得到溫暖熱敷，血脈通暢疼痛就立刻緩解。", "天氣冷突然胃痛或肚子絞痛時，喝一杯熱薑茶並用熱水袋暖敷腹部，寒氣散了疼痛馬上消失。"],
+  ["素問・舉痛論", "調神養心", "怒則氣上，喜則氣緩，悲則氣消，恐則氣下……驚則氣亂，勞則氣耗，思則氣結。", "情緒就是人體氣機的指揮棒！過度激烈的情緒會讓氣血亂跑，唯有平和愉悅的心情才能讓氣血順暢運行。", "每天提醒自己「不急、不氣、不憂、不懼」，心平氣和就是全身最好的順氣丸。"],
+  ["素問・腹中論", "飲食有節", "黃帝問曰：有病膺腫頸痛胸滿腹脹，此為何病？何以得之？岐伯對曰：名厥逆……治之以蘭，除陳氣也。", "飲食厚膩積久生熱、口氣重、腹脹胸悶時，可以用芳香醒脾的食材（如佩蘭、陳皮、薄荷、藿香）來化開陳腐濁氣。", "吃太油膩覺得嘴巴黏膩、肚子發脹時，泡一杯「陳皮薄荷茶」或「山楂麥芽茶」，瞬間消食解膩又清香！"],
+  ["素問・風論", "起居有常", "風氣藏於皮膚之間，內不得通，外不得泄；風者善行而數變，腠理開則灑然寒，閉則熱而悶。", "風邪最狡猾，會讓毛孔開合失調，一會兒怕冷打哆嗦、一會兒又覺得燥熱悶汗。", "進出冷氣房溫差大時，隨時備一條小絲巾護住後頸風池穴與大椎穴，就能輕鬆防住「善行數變」的風邪！"],
+  ["素問・痺論", "飲食有節", "飲食自倍，腸胃乃傷。淫氣喘息，痺聚在肺；淫氣憂思，痺聚在心；淫氣遺溺，痺聚在腎；淫氣乏竭，痺聚在肝；淫氣肌絕，痺聚在脾。", "暴飲暴食不僅傷腸胃，還會產生痰濕濁氣流竄全身經絡，引起關節肌肉痠痛沉重。", "管住嘴、邁開腿，每餐七分飽，腸胃乾淨無積食，全身經絡自然輕鬆靈活！"],
+  ["素問・痿論", "氣血養護", "肺熱葉焦，則皮毛虛弱急薄，著則生痿躄也……思想無窮，所願不得，意淫於外，入房太甚，宗筋弛縱。", "保持內心清靜、慾望適度、肺氣清潤，全身筋骨肌肉就能長久保持強健有力。", "節制慾望、愛惜精氣、多喝溫水潤肺，到了晚年依然步履穩健、上下樓梯輕鬆自如！"],
+  ["素問・厥論", "起居有常", "春夏則陽氣多而陰氣少，秋冬則陰氣盛而陽氣衰。此人者質壯，以秋冬奪於所用，下氣上爭，不能復，精氣溢下，邪氣因從之而上也。", "即使年輕體壯的人，如果在秋冬寒冷季節過度熬夜消耗精氣，也會導致陽氣虧虛、手腳冰冷。", "不論幾歲，秋冬季節都要懂得「收斂保養」，不仗著年輕透支身體，老來才會感謝現在的自己。"],
+  ["素問・病能論", "調神養心", "有病怒狂者，此病安生？岐伯曰：生於陽也。……陽氣者，因暴折而難決，故善怒也，病名曰陽厥。", "一個人突然變得極度易怒暴躁，往往是因為肝陽之氣受到壓抑鬱結太久、無處宣洩引起的。", "覺得心頭無名火旺、看什麼都不順眼時，去公園快走流汗或高聲唱歌，把鬱積的陽氣宣發出來就舒服了！"],
+  ["素問・奇病論", "氣血養護", "人有重身，九月而瘖，此為何也？岐伯對曰：胞之絡脈絕也……無損不足，益有餘，以成其疹，然後獨出。", "人體在特殊生理時期出現的暫時變化，很多時候是自然保護機制，不必過度緊張亂吃藥，安心靜養即可。", "遇到身體自然的生理節律變化時，保持心情放鬆、順其自然調養，就是最好的照顧。"],
+  ["素問・大奇論", "氣血養護", "脈至浮合，浮合如數，一息十至以上，是經氣予不足也，微見九十日死……脈至如火薪然，是心精之予奪也。", "長期熬夜過勞會讓心跳變得又快又虛浮（一息十至以上），提醒我們該立刻停下來好好休息養心血了。", "感覺心跳莫名加快、心悸疲倦時，立刻躺平閉目休息，吃點蓮子百合桂圓粥安神養心。"],
+  ["素問・脈解", "順應四時", "少陽所謂心脅痛者，言少陽盛也。盛者，心之所表也，九月陽氣盡而陰氣盛，故心脅痛也。", "深秋九月陽氣漸收、陰氣漸盛時，兩側胸脅與肝膽經容易感到緊繃不適，注意保暖與伸展最有效。", "深秋時節常做「雙手托天理三焦」伸展操，拉開兩側脅肋，讓肝膽氣機順暢不鬱結。"],
+  ["素問・刺腰痛論", "氣血養護", "足太陽脈令人腰痛，引項脊尻背如重狀……刺其郄中太陽正經出血，春無見血。", "腰背痠痛牽連脖子沉重時，疏通小腿後側膝窩正中央的「委中穴」非常有效（中醫四總穴口訣：「腰背委中求」）。", "久坐腰痠背痛時，用雙手手指按揉膝蓋後方正中央的「委中穴」1 分鐘，腰背立刻鬆快一半！"],
+  ["素問・風論", "起居有常", "以春甲乙傷於風者為肝風，以夏丙丁傷於風者為心風，以季夏戊己傷於邪者為脾風，以秋庚辛傷於邪者為肺風，以冬壬癸傷於邪者為腎風。", "一年四季都要防風邪，尤其出汗後毛孔張開時，一陣冷風就能把寒氣帶進五臟。", "隨身帶一條純棉小方巾，流汗時隨時擦乾脖子與後背，是預防「五臟受風」最實用的生活小習慣。"],
+  ["素問・氣厥論", "飲食有節", "五臟六腑，寒熱相移。……脾移熱於肝，則為驚衄；肝移熱於心，則死；心移熱於肺，傳為鬲消；肺移熱於腎，傳為柔痓；腎移熱於脾，傳為虛，腸澼死。", "五臟六腑之間的寒熱會互相傳遞影響——例如長期吃太辣太油導致胃熱，久了就會連帶引起心火旺、口舌生瘡或肺燥咳嗽。", "別讓任何一個臟腑長期積熱或受寒！吃得清淡溫和、作息規律，五臟六腑才能彼此和諧、互不連累。"],
+  ["素問・氣厥論", "陽氣為本", "腎移寒於脾，癰腫少氣；脾移寒於肝，癰腫筋攣；肝移寒於心，狂隔中；心移寒於肺，肺消；肺移寒於腎，為湧水。", "體內寒氣如果長期不散，也會在五臟之間互相影響，讓人容易怕冷、疲倦、筋脈抽筋或水腫。", "驅寒是許多慢性病的總鑰匙！每天一杯溫熱生薑紅棗水、少吃冰冷水果，把體內寒氣慢慢逼出來。"],
+  ["素問・咳論", "飲食有節", "治臟者，治其合；治腑者，治其經；浮腫者，治其經。", "調理五臟六腑各有對應的經絡關鍵穴位，平常按揉手臂與小腿肘膝以下的穴位就能保健五臟。", "肘膝關節以下的「五輸穴」（如合谷、曲池、足三里、三陰交、太衝）最安全有效，每天按一按勝過吃補藥！"],
+  ["素問・舉痛論", "起居有常", "勞則氣耗，勞則喘息汗出，外內皆越，故氣耗矣。", "過度勞累會讓呼吸急促、大汗淋漓，體內體外的元氣一起向外耗散（勞則氣耗）。", "做家事、帶孫子或工作時都要「分段進行、中間休息」，千萬別一口氣累到滿頭大汗氣喘吁吁。"],
+  ["素問・舉痛論", "調神養心", "恐則精卻，卻則上焦閉，閉則氣還，還則下焦脹，故氣不行矣。", "長期處於恐懼擔憂之中會耗損腎精、讓氣機往下沉滯不流通，導致腰膝痠軟、頻尿或腹脹。", "把擔憂交給時間與行動！多曬太陽、多聽溫暖音樂、按揉腰眼與湧泉穴，補足腎氣就能趕走恐懼焦慮。"],
+  ["素問・腹中論", "飲食有節", "帝曰：善。何以知懷子之且生也？岐伯曰：身有病而無邪脈也。", "身體有些正常的生理反應只要脈象平和有胃氣，就代表正氣充足、平安無事，不必自己嚇自己。", "保持平和樂觀的心態看待身體的小變化，心情放鬆，身體的自我調節機制運作得最順暢。"],
+  ["素問・厥論", "陽氣為本", "巨陽之厥，則腫首頭重，足不能行，發為眴仆。", "氣血上衝頭部、下肢無力時容易頭暈腳軟，平時注意血壓穩定、起身動作放慢最安全。", "早上醒來先在床上躺 1 分鐘、坐床邊 1 分鐘再慢慢站起來，這「兩個一分鐘」能預防頭暈跌倒！"],
+  ["素問・奇病論", "飲食有節", "夫五味入口，藏於胃，脾為之行其精氣……此肥美之所發也，此人必數食甘美而多肥也。", "精緻甜點與肥膩大餐雖然一時滿足口腹之慾，長期過量卻會造成脾胃濕熱積滯，影響血糖與血脂健康。", "用天然甜味（紅棗、南瓜、地瓜、蘋果）取代蛋糕奶茶與含糖飲料，既滿足口感又健康無負擔！"],
+  ["素問・大奇論", "起居有常", "心脈滿大，癇瘈筋攣；肝脈小急，癇瘈筋攣；肝脈鶩暴，有所驚駭。", "長期緊張焦慮或受驚嚇會讓肝脈緊繃、容易抽筋或睡眠不安，睡前溫水泡腳與伸展小腿能有效預防夜間抽筋。", "半夜小腿容易抽筋的朋友，睡前溫水泡腳 15 分鐘、多吃深綠色蔬菜與黑芝麻，晚上睡得更香甜。"],
+  ["素問・脈解", "順應四時", "正月太陽寅……二月陽氣盛，三月陽氣大盛……四月五月陽氣盡出，六月盛暑，七月陰氣始生。", "自然界陽氣從正月開始生發，到五六月達到頂峰，七月立秋後陰氣開始漸生，萬物跟著節律有序成長。", "順應大自然「春夏生長、秋冬收藏」的節奏安排生活計畫，春夏積極開展、秋冬沉澱總結，人生事半功倍！"],
+  ["素問・刺禁論", "治未病", "臟有要害，不可不察……刺中心，一日死……刺中肺，三日死。", "五臟是生命最核心的要害器官，無論運動、按摩或日常保健都要溫柔愛護、避免猛力撞擊胸背腰腹。", "拍打養生時切記「空心掌輕拍、震動而不疼痛」，尤其是後腰腎區與前胸心區只能輕輕搓熱或柔和拍打！"],
+  ["素問・刺志論", "起居有常", "脈實血實，脈虛血虛，此其常也，反此者病。……氣虛身熱，此謂反也。", "身體虛弱熬夜後出現的「虛熱」（手心發熱、嘴破、心煩），千萬不能當成實火猛喝苦寒涼茶，否則越喝越虛！", "分清「實火」與「虛火」：大便乾結、口臭舌苔厚黃是實火（可喝綠豆湯）；熬夜疲倦、舌紅無苔是虛火（適合喝百合銀耳蓮子湯）。"],
+  ["素問・鍼解", "智慧引導", "人皮應天，人肉應地，人脈應人，人筋應時，人聲應音，人陰陽合氣應律，人齒面目應星，人出入氣應風，人九竅三百六十五絡應野。", "《黃帝內經》浪漫的天人合一觀：人的呼吸像大自然的清風，血脈像江河，關節穴位像大地山川，人本身就是一座美麗的小宇宙！", "善待自己這座珍貴的「小宇宙」，每天給它新鮮空氣、乾淨清水、營養五穀與愉快心情！"],
+  ["素問・長刺節論", "氣血養護", "病在骨，骨重不可舉，骨髓酸痛，寒氣至，名曰骨痺。", "骨骼深處覺得沉重痠痛怕冷，往往是寒濕深入筋骨，多曬太陽、艾灸或熱敷關節並適量吃核桃黑豆最能強骨驅寒。", "「陽光是最好的補鈣劑與驅寒藥！」每天上午 10 點前曬太陽 20 分鐘，骨頭強健、心情也跟著陽光燦爛。"],
+  ["素問・皮部論", "氣血養護", "百病之始生也，必先於皮毛，邪中之則腠理開，開則入客於絡脈，留而不去，傳入於經脈。", "皮膚毛孔是守護身體的第一道城牆，平時適度運動微汗能鍛鍊毛孔開合靈敏度，讓風寒不易入侵。", "整天吹冷氣不出汗會讓皮膚毛孔變「懶惰」，每天傍晚散步微汗一次，就是幫皮膚城牆做防禦演習！"],
+  ["素問・經絡論", "氣血養護", "凡此十五絡者，實則必見，虛則必下，視之不見，求之上下，人經不同，絡脈異所別也。", "全身十五條大絡脈把表裡經脈緊密相連，平時多做全身伸展與拍打四肢，就能讓大經小絡處處暢通。", "每天做兩遍「八段錦」，一招一式都能牽引全身十五絡脈，簡單溫和又適合各年齡層！"],
+  ["素問・氣穴論", "氣血養護", "肉之大會為谷，肉之小會為谿，肉分之間，谿谷之會，以行榮衛，以會大氣。", "肌肉交會的凹陷處正是氣血匯聚的「谿谷」（穴位），用指腹輕揉這些凹陷處就能疏通氣血。", "虎口合谷穴、小腿足三里、腳背太衝穴都位於肌肉交會的凹陷處，看電視時隨手按揉就是免費的保健！"],
+  ["素問・水熱穴論", "起居有常", "勇而勞甚則腎汗出，腎汗出逢於風，內不得入於臟腑，外不得越於皮膚，客於玄府，行於皮裡，傳為胕腫，本之於腎，名曰風水。", "劇烈運動大汗淋漓後立刻吹風受涼，容易把汗水與濕氣鎖在皮膚裡造成浮腫，運動後務必先擦乾汗水再吹風。", "運動後等呼吸平穩、汗水乾透再用溫水洗澡，切忌滿身大汗時直接沖冷水澡或吹冷氣！"],
+  ["素問・調經論", "氣血養護", "夫心藏神，肺藏氣，肝藏血，脾藏肉，腎藏志，而此成形。志意通，內連骨髓，而成身形五臟。", "心神、肺氣、肝血、脾肉、腎志五者協調統一，人就神采奕奕、精神飽滿。", "每天保持好心情（養心神）、深呼吸（養肺氣）、早睡覺（養肝血）、好好吃飯（養脾肉），五臟自然和諧！"],
+  ["素問・調經論", "起居有常", "陽虛則外寒，陰虛則內熱，陽盛則外熱，陰盛則內寒。", "中醫辨別寒熱最經典的四句口訣：陽氣不足會怕冷手腳涼（陽虛外寒），陰精不足會手心發熱心煩（陰虛內熱）。", "怕冷的人多吃生薑、羊肉、桂圓、核桃溫補；燥熱口乾的人多吃銀耳、百合、蓮藕、水梨滋潤，對症飲食最舒服！"],
+  ["素問・繆刺論", "治未病", "邪客於足少陰之絡，令人卒心痛，暴脹，胸脅支滿……", "腳底與小腿內側的腎經絡脈與胸心緊密相連，平時常按揉腳踝內側後方的「太溪穴」，能滋腎陰、護心肺。", "「太溪穴」是腎經原穴（內腳踝尖與跟腱之間凹陷處），每天按揉 1 分鐘，補腎氣、改善腰痠耳鳴超有效！"],
+  ["素問・五常政大論", "順應四時", "化不可代，時不可違。夫經絡以通，血氣以從，復其不足，與眾齊同，養之和之，靜以待時。", "自然界的四季變化不可替代、時令不可違背，養生要懂得「養之和之，靜以待時」——溫和調養、靜心等待身體自然恢復。", "生病或疲倦時別急著求速效猛藥，給身體一點耐心與休息時間，人體內建的自癒力會穩穩把你帶回健康軌道！"],
+  ["素問・五常政大論", "飲食有節", "穀肉果菜，食養盡之，無使過之，傷其正也。不盡，行復如法。必先歲氣，無伐天和。", "天然五穀、肉類、水果、蔬菜是最好的滋養品，配合四季時令適量食用，既不缺乏也不過量，就能常保天和之氣。", "買菜時挑當季盛產、價格最親民的蔬果，那是大自然在這個季節特別為我們準備的最佳能量食物！"],
+  ["素問・六元正紀大論", "治未病", "無失天信，無逆氣宜，無翼其勝，無贊其復，是謂至治。", "順應節氣的節奏（無失天信），不助長體內偏盛的燥熱或寒濕，讓身體始終保持在清涼溫暖適中的最佳狀態。", "天氣熱時不吃麻辣鍋火上加油，天氣冷時不吃冰西瓜雪上加霜，順應天時吃飯就是「無逆氣宜」！"],
+  ["素問・六元正紀大論", "治未病", "用寒遠寒，用涼遠涼，用溫遠溫，用熱遠熱，食宜同法。有假者反常，反是者病，所謂時也。", "《黃帝內經》飲食時間智慧：天氣寒冷時遠離寒涼食物，天氣炎熱時遠離燥熱食物（用寒遠寒，用熱遠熱），順應季節選食材。", "冬天少吃生菜沙拉與冰飲（「用寒遠寒」），夏天少吃油炸燒烤辛辣（「用熱遠熱」），順時飲食腸胃最舒服。"],
+  ["素問・至真要大論", "治未病", "夫百病之生也，皆生於風寒暑濕燥火，以之化之變也。", "自然界的風、寒、暑、濕、燥、火六種氣候變化過度時，就會成為影響健康的因素，懂得防護這六氣就能常保平安。", "防風、防寒、防暑、除濕、潤燥、降火——根據每天天氣微調茶飲與穿衣，人人都能成為自己的養生名醫。"],
+  ["素問・至真要大論", "飲食有節", "補上治上制以緩，補下治下制以急，急則氣味厚，緩則氣味薄，適其至所，此之謂也。", "調理上半身（心肺頭面）適合用清輕芳香、溫和徐緩的食療（如菊花、薄荷、百合），調理下半身（肝腎腰腿）則適合用厚實滋養的食材（如黑豆、核桃、山藥）。", "想清頭目咽喉泡花草清茶，想補腰腿腎氣燉山藥黑豆湯，上下分治，效果事半功倍！"],
+  ["素問・示從容論", "調神養心", "夫聖人之治病，循法守度，援物比類……是以心志專一，精神不散。", "做任何養生功課（散步、泡腳、靜坐、吃飯）時，只要把心念專注在當下、不邊做邊滑手機分心，效果就會加倍！", "吃飯時專心品嚐飯菜香、散步時專心感受微風陽光，「專一不散」就是把日常小事變成高級修行！"],
+  ["素問・疏五過論", "調神養心", "醫不能嚴，不能動神，外為柔弱，亂至失常，病不能移，則醫事不行，此治之四過也。", "面對健康問題時要建立信心與毅力，不被謠言嚇唬，堅定執行健康的生活習慣，身體自然一天天好轉。", "少看製造焦慮的網路健康謠言，多相信正統中醫「飲食有節、起居有常、心情開朗」的百年智慧！"],
+  ["素問・徵四失論", "治未病", "是以世人之語者，馳千里之外，不明尺寸之論，診無人事……", "養生不在遠方尋找神秘仙丹，就在眼前每天的三餐、睡眠、呼吸與微笑之中。", "把眼前這杯溫水喝好、今晚這場覺睡好、今天這口氣順好，就是最高明的長壽之道。"],
+  ["靈樞・九針十二原", "治未病", "往者為逆，來者為順，明知逆順，正行無問。", "順應氣血運行的方向調養叫做「順」，逆著氣血方向折騰叫做「逆」，順勢而為才能事半功倍。", "梳頭從前額往後腦勺梳（順督脈膀胱經），揉腹順時針揉（順大腸蠕動方向），這就是「明知逆順」！"],
+  ["靈樞・本輸", "氣血養護", "春取絡脈諸滎大經分肉之間……夏取諸輸孫絡肌肉皮膚之上……秋取諸合，餘如春法……冬取諸井諸輸之分。", "一年四季人體氣血所在深淺不同，順應季節做不同程度的活動：春夏適合戶外舒展微汗，秋冬適合室內和緩導引。", "春夏多去公園快走曬太陽，秋冬多在家打太極、揉腹、溫水泡腳，四季各有最對味的運動方式！"],
+  ["靈樞・小針解", "調神養心", "神者，正氣也。……神客者，正邪共會也。神者，正氣也；客者，邪氣也。", "《黃帝內經》直接定義：「神者，正氣也！」——你內心樂觀開朗的「精氣神」，就是身體裡最強大的「正氣免疫力」！", "保持笑容與好心情就是在直接為身體補充「正氣」！每天開懷大笑三次，免疫力立刻升級！"],
+  ["靈樞・邪氣臟腑病形", "氣血養護", "十二經脈，三百六十五絡，其血氣皆上於面而走空竅。其精陽氣上走於目而為睛，其別氣走於耳而為聽，其宗氣上出於鼻而為臭，其濁氣出於胃，走唇舌而為味。", "全身十二經脈與三百六十五絡的氣血全都向上匯聚到臉部五官！所以臉部氣血暢通，就能眼明、耳聰、鼻靈、口香。", "每天早上洗臉時用雙手掌心搓熱「乾洗臉」30 下（從下巴往上推到額頭再向兩側抹下），臉色紅潤又聰耳明目！"],
+  ["靈樞・壽夭剛柔", "起居有常", "形與氣相任則壽，不相任則夭；皮與肉相果則壽，不相果則夭；血氣經絡勝形則壽，不勝形則夭。", "體格與元氣相協調、皮膚緊實有彈性、經絡氣血充沛旺盛的人，就是標準的長壽體質！", "每天拍打手臂與大小腿、保持規律散步，讓「血氣經絡勝形」，自然健康長壽！"],
+  ["靈樞・根結", "起居有常", "一日一夜五十營，以營五臟之精，不應數者，名曰狂生。所謂五十營者，五臟皆受氣。", "一天一夜氣血在全身循環五十周滋養五臟，如果長期熬夜打亂這個循環（不應數者），就會耗損五臟精氣。", "守住每天 7～8 小時的優質睡眠，讓氣血安安穩穩跑完這「五十營」大循環，五臟天天得到充分滋養！"],
+  ["靈樞・終始", "治未病", "謹奉天道，請言終始。終始者，經脈為紀。", "身體保養要善始善終，把日常經絡氣血的疏通當作一輩子的好習慣。", "每天花 5 分鐘做「早起梳頭、午間閉目、睡前泡腳」，簡單三件事堅持下去就能受用一生。"],
+  ["靈樞・經脈", "氣血養護", "手陽明大腸經……上挾鼻孔。……合谷穴主頭面諸疾。", "虎口處的「合谷穴」隸屬於手陽明大腸經，中醫四總穴口訣說「面口合谷收」——牙痛、鼻塞、頭痛或臉部不適時按揉合谷穴超靈驗！", "平時常按左右手虎口的「合谷穴」各 1 分鐘（孕婦除外），能通鼻竅、緩頭痛、增強呼吸道免疫力！"],
+  ["靈樞・經脈", "氣血養護", "足太陽膀胱經……挾脊抵腰中，入循膂，絡腎，屬膀胱。", "背部脊柱兩旁各 1.5 寸與 3 寸處走行的「足太陽膀胱經」，分布著心俞、肝俞、脾俞、肺俞、腎俞等五臟六腑的「背俞穴」，是調節五臟的總開關！", "常常用空心拳輕輕敲打後背兩側，或靠在椅背上左右輕輕揉動背部，就能同時刺激五臟六腑的「背俞穴」！"],
+  ["靈樞・經脈", "氣血養護", "手少陰心經……抵掌後銳骨之端……神門穴主心煩失眠。", "手腕橫紋小指側凹陷處的「神門穴」是心經原穴，心慌緊張、睡不著或做夢多時按揉它，能安定心神、幫助入睡。", "晚上躺在床上睡不著時，用大拇指輕輕按揉手腕內側小指端的「神門穴」3 分鐘，心靜下來很快就入夢鄉。"],
+  ["靈樞・經脈", "氣血養護", "足厥陰肝經……循股陰入毛中……太衝穴主肝氣鬱結。", "腳背第一、二腳趾骨結合部前方凹陷處的「太衝穴」是肝經原穴，生悶氣、眼睛乾澀、血壓偏高或脅肋脹痛時按揉它最能疏肝解鬱！", "每天睡前泡腳時順便按揉腳背上的「太衝穴」2 分鐘，把一天的壓力與火氣全部疏散掉！"],
+  ["靈樞・經別", "氣血養護", "六合者，足太陽與少陰為一合，足少陽與厥陰為一合，足陽明與太陰為一合……", "人體陰經與陽經在體內深處兩兩相合、陰陽互濟，保持陰陽平衡則百病不生。", "走路時腳跟先著地、腳趾抓地發力，能同時刺激腳底陰經與腳背陽經，讓陰陽經氣交融互通！"],
+  ["靈樞・經水", "起居有常", "夫八尺之士，皮肉在此，外可度量切循而得之，其死可解剖而視之。其臟之堅脆，腑之大小，穀之多少，脈之長短，血之清濁，氣之多少……皆有大數。", "人體器官大小、消化能力與氣血多寡各有其客觀自然規律，順應自己身體的「大數」量力而為最智慧。", "別人能跑十公里不代表你也要跑十公里，找到讓自己「呼吸順暢、微汗舒暢」的運動節奏就是最好！"],
+  ["靈樞・經筋", "氣血養護", "足太陽之筋，起於足小指，上結於踝，邪上結於膝……其病小指支跟腫痛，膕攣，脊反折，項筋急。", "腳後跟、小腿肚、膝窩、腰背與後頸是由同一條「足太陽經筋」連在一起的！小腿僵硬往往會連帶引起腰背緊繃。", "每天做「弓箭步拉小腿後側筋」30 秒，小腿筋一拉開，連帶腰背與肩膀的緊繃都會跟著鬆開！"],
+  ["靈樞・骨度", "起居有常", "眾人常食飲，則五臟六腑皆稟氣於胃。", "規律均衡的三餐飲食是五臟六腑獲得能量的共同源頭，好好吃飯就是最踏實的養生。", "三餐盡量在固定時間享用，細嚼慢嚥每一口食物，讓胃輕鬆消化、全身充分吸收營養。"],
+  ["靈樞・營氣", "起居有常", "營氣之道，內穀為寶……常營無已，終而復始，是謂天地之紀。", "五穀雜糧化生的營氣在全身經脈中循環無已、終而復始，與天地運行同頻。", "每天吃一碗雜糧粥或糙米飯，配合充足睡眠，體內的營氣循環就能永遠保持年輕活力。"],
+  ["靈樞・脈度", "氣血養護", "蹺脈者，少陰之別，起於然谷之後，上內踝之上……男子數其陽，女子數其陰。", "腳踝內外兩側的「陰蹺脈、陽蹺脈」主掌腿腳靈活與眼睛開合睡眠，常轉動腳踝能讓走路穩健、睡眠安穩。", "看電視時雙腳輪流順時針、逆時針轉動腳踝各 30 圈，能刺激足三陰三陽與蹺脈，防跌倒又助眠！"],
+  ["靈樞・四時氣", "順應四時", "四時之氣，各有所在，灸刺之道，得氣穴為定。故春取經血脈分肉之間……夏取盛經孫絡……秋取經輸……冬取井滎。", "順應四季氣候特點調整保養重點，春天疏通筋脈、夏天宣發氣血、秋天收斂潤燥、冬天溫補固本。", "一年四季有節奏地保養，就像農夫春耕、夏耘、秋收、冬藏一樣，年年都能收穫健康的果實！"],
+  ["靈樞・五閱五使", "氣血養護", "肺病者喘息鼻張；肝病者眥青；脾病者唇黃；心病者舌卷短，顴赤；腎病者顴與顏黑。", "五官的細微變化能提前反映五臟健康，早發現、早調整飲食作息，就能把健康牢牢守住。", "嘴唇發白多吃紅棗枸杞補氣血，眼眶發黑早點睡覺養腎精，身體的小訊號其實非常貼心好懂！"],
+  ["靈樞・逆順肥瘦", "飲食有節", "聖人之所以能通於大道者，以其順天時、察地利、適肥瘦也。", "懂得根據自己體型的胖瘦寒熱來搭配飲食與運動，才能真正吃出健康、動出活力。", "偏胖痰濕體質多吃冬瓜、薏仁、白蘿蔔化濕；偏瘦氣血弱體質多吃山藥、蓮子、紅棗補養，各得其宜！"],
+  ["靈樞・五變", "調神養心", "黃帝曰：人之善病風厥漉汗者，何以候之？少俞答曰：肉不堅，腠理疏，則善病風。", "如果平常缺乏運動導致肌肉鬆軟、毛孔疏鬆，稍微吹點風就容易出虛汗感冒。", "每天堅持快走或做八段錦 30 分鐘，把肌肉練得緊實有彈性，皮膚毛孔自然緊密固護體表！"],
+  ["靈樞・本臟", "調神養心", "五臟皆小者，少病，焦心人多愁憂；五臟皆大者，緩於事，難使以憂。", "有的人天生心思細膩容易操心，有的人天生心寬體胖不易發愁；無論哪種性格，學會「少操無謂的心」就能少生很多病！", "兒孫自有兒孫福，把操不完的心放下來，多微笑、多享福，五臟六腑都會感謝你的豁達！"],
+  ["靈樞・本臟", "氣血養護", "五臟者，固有小大、高下、堅脆、端正、偏傾者……心小則安，邪弗能傷，易傷以憂；心大則憂不能傷，易傷於邪。", "心胸開闊的人不容易被憂愁打倒，平時再注意防風保暖，身心就能雙重健康。", "保持「心胸寬大」抵禦內在憂愁，加上「注意保暖」抵禦外在風寒，內外兼修百病不侵！"],
+  ["靈樞・禁服", "治未病", "審察衛氣，為百病母，調其虛實，虛實乃止。", "守住體表的「衛氣」（免疫力）是預防一切疾病的母親，不熬夜、不受寒、常運動就能讓衛氣強大無比。", "衛氣白天在體表巡邏、晚上回體內休息，準時睡覺就是給免疫衛士最好的充電！"],
+  ["靈樞・五色", "調神養心", "赤色出兩顴，大如拇指者，病雖小愈，必卒死。黑色出於庭，大如拇指，必不病而卒死。", "臉部氣色以「明潤含蓄、均勻紅潤」為佳，任何突然出現的異常暗沉或潮紅都在提醒我們要多加休息留意。", "心情愉快、睡眠充足時，臉上自然會透出紅潤光澤，這就是《黃帝內經》所說的「有胃氣、有神氣」！"],
+  ["靈樞・陰陽二十五人", "調神養心", "木形之人……有才，勞心，少力，多憂，勞於事……火形之人……氣有餘，多氣少血，好動……土形之人……安心，好利人，不喜權勢……", "《黃帝內經》把人的體質與性格分為木、火、土、金、水五種類型，各有優點與保養重點，認識自己就能活得更自在。", "愛操心的「木形人」多散步疏肝；急性子的「火形人」多喝清茶降火；厚道溫和的「土形人」多快走除濕！"],
+  ["靈樞・五音五味", "氣血養護", "今婦人之生，有餘於氣，不足於血，以其數脫血也，衝任之脈，不榮口唇，故鬚不生焉。", "女性一生以「血」為本，養好肝血與脾胃，就能面色紅潤、睡眠安穩、情緒平和。", "紅棗、枸杞、黑糖、桂圓、當歸生薑羊肉湯都是女性暖宮養血的經典好物，秋冬適量食用最貼心！"],
+  ["靈樞・百病始生", "治未病", "憂思傷心；重寒傷肺；忿怒傷肝；醉以入房，汗出當風傷脾；用力過度，若入房汗出浴，則傷腎。", "《黃帝內經》五臟受傷總清單：憂思過度傷心，受寒喝冰傷肺，發怒生氣傷肝，酒後吹風傷脾，過度勞累傷腎。", "避開這五傷（少憂思、防受寒、戒暴怒、節飲食、不過勞），五臟就能平平安安陪我們走到百歲！"],
+  ["靈樞・行針", "調神養心", "多陰而無陽者，其氣沉而氣往難，故數刺之乃知也。", "平時怕冷、愛安靜、手腳冰涼的「偏陰體質」朋友，多曬太陽、多吃生薑肉桂核桃溫補陽氣，精神就會越來越旺盛！", "每天上午曬太陽 20 分鐘＋喝一杯溫熱薑棗茶，就能把體內的「小太陽」點亮起來！"],
+  ["靈樞・上膈", "飲食有節", "食飲入而還出者，皆在胃脘……微按其腹，如果是者，氣也。", "吃飯太急或情緒緊張容易引起胃氣上逆打嗝，細嚼慢嚥、保持心情輕鬆就能讓胃氣順暢下行。", "每口飯菜多嚼 20 下！不僅能減輕胃的負擔、幫助吸收，還能刺激大腦分泌快樂荷爾蒙。"],
+  ["靈樞・口問", "氣血養護", "黃帝曰：人之唏者，何氣使然？岐伯曰：此思憂則心系急，心系急則氣道約，約則不利，故太息以伸出之。", "人為什麼憂愁時會忍不住「嘆大氣」？岐伯解釋得太妙了：因為憂思會讓胸口氣機緊縮不暢，身體自動用「嘆一口長氣」來幫胸肺伸展順氣！", "原來嘆氣是身體在「自我順氣」！覺得胸悶時不妨主動做幾次「深吸氣、長吐氣」，順便拍拍胸口膻中穴，立刻舒暢！"],
+  ["靈樞・口問", "氣血養護", "黃帝曰：人之涕泣俱出而相從者，何也？岐伯曰：心者，五臟六腑之主也；目者，宗脈之所聚也……悲哀愁憂則心動，心動則五臟六腑皆搖。", "「悲哀愁憂則心動，心動則五臟六腑皆搖」——心是五臟六腑的總司令，心一難過動搖，全身器官都會跟著不安。", "照顧好自己的心情就是照顧全身！遇事想開一點、多看正向光明面，心安了，五臟六腑就安了。"],
+  ["靈樞・五癃津液別", "氣血養護", "五臟六腑，心為之主，耳為之聽，目為之候，肺為之相，肝為之將，脾為之衛，腎為之主外。", "全身器官分工合作、彼此支援，只要我們飲食有節、起居有常，這支健康團隊就會日夜為我們保駕護航。", "每天感謝自己的身體器官辛勤工作，用健康的生活習慣回報它們，身心就會越來越和諧！"],
+  ["靈樞・五閱五使", "氣血養護", "目赤色者病在心，白在肺，青在肝，黃在脾，黑在腎，黃色不可名者，病在胸中。", "眼睛的血絲與色澤能反映五臟狀態，充足睡眠與遠眺綠色風景是最好的護眼養臟法。", "睡前放下手機、用溫熱毛巾敷眼 5 分鐘，能促進眼周氣血循環、緩解乾澀疲勞。"],
+  ["靈樞・賊風", "起居有常", "志意不治，故病不可愈……避風如避矢石。", "居家與外出隨時留意避開冷風直吹，保持環境乾燥溫暖，老毛病就不容易復發。", "洗完澡擦乾身體、吹乾頭髮再走出浴室，簡單小細節就能防住許多風寒濕邪。"],
+  ["靈樞・衛氣失常", "起居有常", "衛氣之留於腹中，搐積不行，苑蘊不得常所，使人支脅胃中滿，喘呼逆息者，何以去之？伯高曰：其氣積於胸中者，上取之；積於腹中者，下取之。", "肚子脹氣或胸悶不順時，上焦胸悶按揉手腕內關穴，下焦腹脹按揉小腿足三里，上下疏通立刻舒暢！", "記住這對黃金搭檔：胸悶按「內關穴」，腹脹按「足三里」，隨時隨地都能幫自己順氣！"],
+  ["靈樞・陰陽繫日月", "起居有常", "寅者，正月之生陽也，主左足之少陽；未者，六月，主右足之少陽……", "人體左右兩側與十二時辰、十二個月緊密呼應，保持左右對稱均衡活動能讓全身陰陽調和。", "平時提重物或背包包記得左右手輪流換著拿，走路抬頭挺胸不歪斜，脊椎與經絡自然端正！"],
+  ["靈樞・病傳", "治未病", "百病之始生也，皆生於風雨寒暑，陰陽喜怒，飲食居處，大驚卒恐。", "健康來自日常點滴：防寒暑、和喜怒、節飲食、安居處，做到這四點就能遠離絕大多數疾病。", "養生其實很簡單，就是把「穿暖、吃好、睡香、心寬」這八個字天天落實在生活裡！"],
+  ["靈樞・淫邪發夢", "調神養心", "正邪從外襲內，而未有定舍，反營於臟腑，不得定處，與營衛俱行，而與魂魄飛揚，使人臥不得安而喜夢。", "白天思慮太多或晚餐吃太飽會讓睡眠多夢易醒，睡前靜坐調息 5 分鐘能讓心神歸位、一夜好眠。", "睡前喝半杯溫水、搓熱雙手捂住雙眼靜默片刻，把白天的思緒全部清空，就能享受深沉香甜的好夢！"],
+  ["靈樞・順氣一日分為四時", "起居有常", "臟主冬，冬刺井；色主春，春刺滎；時主夏，夏刺輸；音主長夏，長夏刺經；味主秋，秋刺合。", "順應四季與一日朝暮的節律安排作息，早晨活動、午間小憩、傍晚散步、夜晚熟睡，是最符合人體生理時鐘的節奏。", "中午飯後閉目養神 15～20 分鐘（「子午覺」），能交通心腎、讓下午精神飽滿又不影響晚上睡眠！"],
+  ["靈樞・外揣", "智慧引導", "日與月焉，水與鏡焉，鼓與響焉。夫日月之明，不失其影；水鏡之察，不失其形；鼓響之應，不後其聲。", "身體就像一面誠實的鏡子，你怎麼對待它，它就怎麼回報你；用心愛護身體，它一定會用健康活力回報你！", "從今天起對自己的身體溫柔一點：不熬夜、不生悶氣、好好吃飯，身體一定會越來越棒！"],
+  ["靈樞・九針論", "氣血養護", "五臟氣：心主噫，肺主咳，肝主語，脾主吞，腎主欠。", "五臟各有對應的生理動作：打呵欠常與腎氣、睡眠有關，打嗝常與心胃氣機有關，咳嗽與肺氣有關。", "早上起床伸個大懶腰、打個暢快的呵欠，能幫助全身陽氣生發、喚醒五臟活力！"],
+  ["靈樞・九針論", "起居有常", "五走：酸走筋，辛走氣，苦走血，鹹走骨，甘走肉，是謂五走也。", "酸、辛、苦、鹹、甘五味分別滋養筋、氣、血、骨、肉，三餐口味清淡多樣，全身組織都能得到均衡滋養。", "每一餐都吃得豐富多樣又清淡原味，就是給筋、氣、血、骨、肉最好的全方位保養！"],
+  ["靈樞・九針論", "調神養心", "五神：心藏神，肺藏魄，肝藏魂，脾藏意，腎藏志，是謂五臟所藏也。", "五臟安康則神明清晰、氣魄足、思維敏捷、意志堅定，身心合一才是真正的健康。", "「心藏神，腎藏志」——白天有目標熱情地生活（強腎志），晚上安心放下睡覺（養心神），天天都充滿朝氣！"],
+  ["素問・上古天真論", "調神養心", "聖人傳精神，服天氣，而通神明。", "有智慧的養生家懂得傳承飽滿的精神元氣、呼吸大自然清新的空氣，使身心清明通達、健康長壽。", "每天早起打開窗戶深呼吸清新空氣，對著晨光微笑，開啟充滿元氣與恩典的美好一天！"],
+  ["素問・四氣調神大論", "順應四時", "夫四時陰陽者，萬物之根本也……是故聖人不治已病治未病，不治已亂治未亂。", "順應春夏秋冬四時陰陽規律、在未病之時提前保養，這就是《黃帝內經》留給全人類最珍貴的預防養生智慧！", "願您一年 365 天順應四時、正氣存內、飲食有節、起居有常，天天身心安康、百歲常青！"]
+];
+
+const NEIJING_ALL_360 = [
+  ...NEIJING_CLASSICS,
+  ...NEIJING_EXTRA_300.map(([ref, theme, text, meaning, life]) => ({
+    ref,
+    theme,
+    text,
+    meaning,
+    life
+  }))
+];
+
+const NEIJING_VERSES_365 = (() => {
+  const result = [];
+  for (let i = 0; i < 365; i++) {
+    const baseItem = NEIJING_ALL_360[i % NEIJING_ALL_360.length];
+    const cycle = Math.floor(i / NEIJING_ALL_360.length);
+    const refText = cycle === 0 ? baseItem.ref : `${baseItem.ref}（歲末温習第 ${i - NEIJING_ALL_360.length + 1} 則）`;
+    result.push({
+      day: i + 1,
+      ref: refText,
+      theme: baseItem.theme,
+      text: baseItem.text,
+      meaning: baseItem.meaning,
+      life: baseItem.life
+    });
+  }
+  return result;
+})();
+
+const THEME_SVGS = {
+  "順應四時": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  "調神養心": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.2-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.2 12c-2.2 4.6-9.2 9-9.2 9z"/></svg>`,
+  "治未病": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-5z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  "陽氣為本": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-3 4-5 7-5 10a5 5 0 0 0 10 0c0-3-2-6-5-10z"/></svg>`,
+  "飲食有節": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>`,
+  "情志調和": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>`,
+  "氣血養護": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+  "起居有常": `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`
+};
+
+function safeGetStorage(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? JSON.parse(val) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {}
+}
+
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const day = Math.floor(diff / oneDay);
+  return Math.min(365, Math.max(1, day));
+}
+
+const state = {
+  todayDay: getDayOfYear(),
+  currentDay: getDayOfYear(),
+  fontSize: safeGetStorage("neijing_font_size", 25),
+  theme: safeGetStorage("neijing_sanctuary_theme", "parchment"),
+  favorites: safeGetStorage("neijing_favorites_365", []),
+  amenDays: safeGetStorage("neijing_amen_days", {}),
+  catalogFilter: "全部",
+  cardStyle: "herbal",
+  isSpeaking: false,
+  speechRate: safeGetStorage("neijing_speech_rate", 0.9)
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ================= 中醫古籍正音與繁體中文語音朗讀引擎 ================= */
+const MEDICAL_PRONUNCIATION_MAP = [
+  [/恬惔/g, "甜淡"],
+  [/地坼/g, "地徹"],
+  [/亟奪/g, "急奪"],
+  [/炅則/g, "窘則"],
+  [/醪醴/g, "勞禮"],
+  [/榮衛/g, "營衛"],
+  [/歿世/g, "沒世"],
+  [/痺論/g, "閉論"],
+  [/倉廩/g, "倉凜"],
+  [/刺法論/g, "次法論"],
+  [/相參/g, "相餐"],
+  [/五畜/g, "五處"],
+  [/數則煩心/g, "朔則煩心"],
+  [/腠理/g, "湊理"],
+  [/痎瘧/g, "皆虐"],
+  [/洞泄/g, "洞謝"],
+  [/脾癉/g, "脾丹"],
+  [/膽癉/g, "膽丹"],
+  [/消癉/g, "消丹"],
+  [/耎之/g, "軟之"],
+  [/膹鬱/g, "憤鬱"],
+  [/熇熇/g, "赫赫"],
+  [/俛首/g, "俯首"],
+  [/燔焫/g, "凡熱"],
+  [/鍼解/g, "針解"],
+  [/著至教論/g, "酌至教論"],
+  [/徵四失論/g, "止四失論"],
+  [/五癃/g, "五龍"],
+  [/大丁/g, "大疔"],
+  [/胝䐢/g, "之皺"],
+  [/腸澼/g, "腸闢"],
+  [/腰脽/g, "腰誰"],
+  [/淖澤/g, "鬧澤"],
+  [/郄/g, "隙"]
+];
+
+function normalizeClassicalTextForSpeech(text) {
+  let result = String(text || "");
+  for (const [pattern, replacement] of MEDICAL_PRONUNCIATION_MAP) {
+    result = result.replace(pattern, replacement);
+  }
+  return result;
+}
+
+function getPreferredChineseVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const priorityMatchers = [
+    v => /zh[-_]TW/i.test(v.lang) && /(Meijia|HsiaoChen|HsiaoYu|Yating|Google|Natural|Premium)/i.test(v.name),
+    v => /zh[-_]TW/i.test(v.lang),
+    v => /zh[-_]HK/i.test(v.lang),
+    v => /zh[-_](CN|Hans|Hant)/i.test(v.lang),
+    v => /^zh/i.test(v.lang)
+  ];
+  for (const match of priorityMatchers) {
+    const found = voices.find(match);
+    if (found) return found;
+  }
+  return null;
+}
+
+function updateVoiceUI(speaking, stage = "") {
+  state.isSpeaking = speaking;
+  const playBtn = document.getElementById("voicePlayBtn");
+  const verseBox = document.getElementById("verseTextContainer");
+  const devBox = document.getElementById("devotionalBox");
+
+  if (!playBtn) return;
+
+  if (speaking) {
+    playBtn.classList.add("is-speaking");
+    playBtn.innerHTML = `
+      <span class="sound-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>⏹️ 停止朗讀</span>
+    `;
+  } else {
+    playBtn.classList.remove("is-speaking");
+    playBtn.innerHTML = "🔊 聆聽經文與白話詳解";
+  }
+
+  if (verseBox) verseBox.classList.toggle("speaking-highlight", speaking && stage === "verse");
+  if (devBox) devBox.classList.toggle("speaking-highlight", speaking && stage === "note");
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+  updateVoiceUI(false, "");
+}
+
+function speakCurrentVerse() {
+  if (!("speechSynthesis" in window)) {
+    showToast("您的瀏覽器暫不支援語音朗讀功能");
+    return;
+  }
+
+  if (state.isSpeaking) {
+    stopSpeech();
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const item = NEIJING_VERSES_365[state.currentDay - 1];
+  const voice = getPreferredChineseVoice();
+  const cleanRef = item.ref.replace(/（.*?）/g, "");
+  const spokenRef = normalizeClassicalTextForSpeech(cleanRef);
+  const spokenClassical = normalizeClassicalTextForSpeech(item.text);
+
+  const utterVerse = new SpeechSynthesisUtterance(`黃帝內經，${spokenRef}。${spokenClassical}`);
+  const utterNote = new SpeechSynthesisUtterance(`白話解釋：${item.meaning}。日常養生：${item.life}`);
+
+  [utterVerse, utterNote].forEach(u => {
+    u.lang = voice && voice.lang ? voice.lang : "zh-TW";
+    u.rate = state.speechRate;
+    u.pitch = 1.0;
+    if (voice) u.voice = voice;
+  });
+
+  utterVerse.onstart = () => updateVoiceUI(true, "verse");
+  utterVerse.onerror = () => updateVoiceUI(false, "");
+
+  utterNote.onstart = () => updateVoiceUI(true, "note");
+  utterNote.onend = () => updateVoiceUI(false, "");
+  utterNote.onerror = () => updateVoiceUI(false, "");
+
+  updateVoiceUI(true, "verse");
+  window.speechSynthesis.speak(utterVerse);
+  window.speechSynthesis.speak(utterNote);
+}
+
+function updateRateButtonText() {
+  const rateBtn = document.getElementById("voiceRateBtn");
+  if (!rateBtn) return;
+  if (state.speechRate <= 0.78) {
+    rateBtn.textContent = "語速：慢速";
+  } else if (state.speechRate >= 1.1) {
+    rateBtn.textContent = "語速：稍快";
+  } else {
+    rateBtn.textContent = "語速：正常";
+  }
+}
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    getPreferredChineseVoice();
+  };
+  window.addEventListener("beforeunload", stopSpeech);
+}
+/* ===================================================================== */
+
+function spawnBlessingBurst(btnEl) {
+  const rect = btnEl.getBoundingClientRect();
+  const labels = ["🌿 正氣存內！", "☀️ 氣血順暢！", "🍵 身心安康！", "✨ 順應四時！"];
+  for (let i = 0; i < 3; i++) {
+    const span = document.createElement("span");
+    span.className = "floating-blessing";
+    span.textContent = labels[(i + Math.floor(Math.random() * labels.length)) % labels.length];
+    span.style.left = (rect.left + rect.width * 0.5 + (i - 1) * 48) + "px";
+    span.style.top = (rect.top - 6) + "px";
+    span.style.animationDelay = (i * 0.08) + "s";
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 1200);
+  }
+}
+
+function applyFontSize(size) {
+  state.fontSize = Number(size);
+  document.documentElement.style.setProperty("--font-verse", state.fontSize + "px");
+  document.documentElement.style.setProperty("--font-note", Math.round(state.fontSize * 0.74) + "px");
+  document.querySelectorAll(".font-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.size) === state.fontSize);
+  });
+  safeSetStorage("neijing_font_size", state.fontSize);
+}
+
+function applyTheme(themeName) {
+  state.theme = themeName;
+  if (themeName === "parchment") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", themeName);
+  }
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.classList.toggle("active", dot.dataset.themeVal === themeName);
+  });
+  const metaTheme = document.getElementById("metaThemeColor");
+  if (metaTheme) {
+    const colorMap = {
+      parchment: "#FAF6EE",
+      herbal: "#F2F8F4",
+      celadon: "#F2F6F9",
+      night: "#14171A"
+    };
+    metaTheme.setAttribute("content", colorMap[themeName] || "#FAF6EE");
+  }
+  safeSetStorage("neijing_sanctuary_theme", themeName);
+}
+
+function renderVerse(dayNum, animate = true) {
+  if (animate) {
+    stopSpeech();
+  }
+  const safeDay = Math.min(365, Math.max(1, Number(dayNum) || 1));
+  state.currentDay = safeDay;
+  const item = NEIJING_VERSES_365[safeDay - 1] || NEIJING_VERSES_365[0];
+
+  if (animate) {
+    const card = document.getElementById("mainCard");
+    if (card) {
+      card.classList.remove("card-refresh");
+      void card.offsetWidth;
+      card.classList.add("card-refresh");
+    }
+  }
+
+  document.getElementById("dayRibbon").textContent = `DAY ${item.day}`;
+  document.getElementById("themeLabel").textContent = `🌿 ${item.theme}`;
+  document.getElementById("themeSvgBox").innerHTML = THEME_SVGS[item.theme] || THEME_SVGS["順應四時"];
+
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+  document.getElementById("todayDateLabel").textContent =
+    safeDay === state.todayDay ? `今日養生精選・${dateStr}` : `年度第 ${item.day} 天・醫典品讀`;
+
+  const verseStr = String(item.text || "");
+  const firstChar = verseStr.charAt(0);
+  const restText = verseStr.slice(1);
+  document.getElementById("verseTextContainer").innerHTML =
+    `<span class="drop-cap">${firstChar}</span>${restText}`;
+
+  document.getElementById("verseRefLabel").textContent = `—— ${item.ref}`;
+
+  document.getElementById("devotionalContent").innerHTML = `
+    <p class="explain-block"><span class="explain-tag">白話字義</span>${item.meaning}</p>
+    <p class="explain-block"><span class="explain-tag life-tag">日常養生</span>${item.life}</p>
+  `;
+
+  const amenCount = state.amenDays[item.day] || 0;
+  document.getElementById("amenCounterText").textContent =
+    amenCount > 0 ? `✨ 已領受 ${amenCount} 次安康養生祝福` : "✨ 點擊右側按鈕領受今日安康祝福";
+
+  const isFav = state.favorites.includes(item.day);
+  const favBtn = document.getElementById("favoriteBtn");
+  favBtn.classList.toggle("favorited", isFav);
+  favBtn.innerHTML = isFav ? "❤️ 已收藏" : "🤍 收藏";
+  document.getElementById("favCountBadge").textContent = state.favorites.length;
+}
+
+function renderCatalog() {
+  const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+  const listEl = document.getElementById("catalogList");
+  const filtered = NEIJING_VERSES_365.filter(v => {
+    const matchTheme = state.catalogFilter === "全部" || v.theme === state.catalogFilter;
+    const matchKey = !keyword ||
+      v.ref.toLowerCase().includes(keyword) ||
+      v.text.toLowerCase().includes(keyword) ||
+      v.meaning.toLowerCase().includes(keyword) ||
+      v.life.toLowerCase().includes(keyword) ||
+      String(v.day).includes(keyword);
+    return matchTheme && matchKey;
+  });
+
+  listEl.innerHTML = filtered.slice(0, 120).map(v => `
+    <button class="verse-item" onclick="selectCatalogDay(${v.day})">
+      <div class="verse-item-top">
+        <span>DAY ${v.day}・${v.ref}</span>
+        <span>${v.theme}</span>
+      </div>
+      <div class="verse-item-text">${v.text}</div>
+    </button>
+  `).join("") || `<p style="text-align:center;padding:24px;color:var(--text-muted);">找不到符合條件的養生經文</p>`;
+}
+
+window.selectCatalogDay = function(day) {
+  renderVerse(day, true);
+  document.getElementById("catalogModal").classList.remove("open");
+  document.getElementById("favModal").classList.remove("open");
+};
+
+function renderFavorites() {
+  const listEl = document.getElementById("favList");
+  if (!state.favorites.length) {
+    listEl.innerHTML = `<p style="text-align:center;padding:32px;color:var(--text-muted);font-size:17px;">尚未收藏任何經文，點擊卡片上的「🤍 收藏」即可珍藏喜愛的養生智慧。</p>`;
+    return;
+  }
+  listEl.innerHTML = state.favorites.map(day => {
+    const v = NEIJING_VERSES_365[day - 1];
+    return `
+      <button class="verse-item" onclick="selectCatalogDay(${v.day})">
+        <div class="verse-item-top">
+          <span>DAY ${v.day}・${v.ref}</span>
+          <span>${v.theme}</span>
+        </div>
+        <div class="verse-item-text">${v.text}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+function drawArtCard() {
+  const canvas = document.getElementById("shareCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 1080, H = 1350;
+  const item = NEIJING_VERSES_365[state.currentDay - 1];
+
+  const palettes = {
+    herbal: {
+      bg1: "#F4FBF6", bg2: "#DCF0E3", bg3: "#BCE0CA",
+      card: "rgba(255, 255, 253, 0.96)", border: "#2B8864",
+      accent: "#184E37", text: "#14291E", sub: "#3A5A48",
+      bokeh: ["rgba(255,255,255,0.7)", "rgba(167,224,195,0.45)", "rgba(104,185,147,0.3)"],
+      seal: "#B91C1C"
+    },
+    parchment: {
+      bg1: "#FCF8EE", bg2: "#F3E7CC", bg3: "#E3CFA6",
+      card: "rgba(255, 253, 248, 0.96)", border: "#965215",
+      accent: "#6B4214", text: "#2B1E10", sub: "#5C4730",
+      bokeh: ["rgba(255,255,255,0.7)", "rgba(232,208,162,0.45)", "rgba(196,154,96,0.28)"],
+      seal: "#991B1B"
+    },
+    celadon: {
+      bg1: "#F2F8FB", bg2: "#DCEBF2", bg3: "#B8D6E4",
+      card: "rgba(255, 255, 255, 0.96)", border: "#2C7CA6",
+      accent: "#1E5F82", text: "#162633", sub: "#3F5D73",
+      bokeh: ["rgba(255,255,255,0.72)", "rgba(181,216,235,0.48)", "rgba(125,181,212,0.32)"],
+      seal: "#B45309"
+    },
+    autumn: {
+      bg1: "#FFF8F1", bg2: "#F9E2CC", bg3: "#EFC5A1",
+      card: "rgba(255, 253, 250, 0.96)", border: "#C2592B",
+      accent: "#8C3612", text: "#2E170D", sub: "#633D2C",
+      bokeh: ["rgba(255,255,255,0.7)", "rgba(247,204,168,0.45)", "rgba(227,156,108,0.3)"],
+      seal: "#B91C1C"
+    }
+  };
+
+  const p = palettes[state.cardStyle] || palettes.herbal;
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, p.bg1);
+  bgGrad.addColorStop(0.55, p.bg2);
+  bgGrad.addColorStop(1, p.bg3);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  const circles = [
+    [150, 170, 140, p.bokeh[0]],
+    [930, 210, 160, p.bokeh[1]],
+    [130, 1160, 180, p.bokeh[2]],
+    [940, 1130, 150, p.bokeh[0]]
+  ];
+  circles.forEach(([x, y, r, color]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  const pad = 70;
+  const cardX = pad, cardY = 95, cardW = W - pad * 2, cardH = H - 190;
+  ctx.save();
+  ctx.shadowColor = "rgba(20, 41, 30, 0.14)";
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = p.card;
+  roundRect(ctx, cardX, cardY, cardW, cardH, 40);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = p.border;
+  ctx.lineWidth = 4;
+  roundRect(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40, 28);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(W / 2, 185);
+  ctx.fillStyle = p.seal;
+  roundRect(ctx, -34, -34, 68, 68, 14);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 36px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("醫", 0, 2);
+  ctx.restore();
+
+  const canvasSansFont = '"PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
+  const canvasSerifFont = '"Songti TC", "Noto Serif CJK TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
+
+  ctx.fillStyle = p.accent;
+  ctx.font = `bold 30px ${canvasSansFont}`;
+  ctx.textAlign = "center";
+  ctx.fillText(`✦  每日一句黃帝內經・${item.theme}  ✦`, W / 2, 265);
+
+  ctx.fillStyle = p.text;
+  const textLen = item.text.length;
+  let verseFontSize = 46;
+  if (textLen > 120) verseFontSize = 32;
+  else if (textLen > 80) verseFontSize = 38;
+  else if (textLen > 50) verseFontSize = 42;
+
+  ctx.font = `bold ${verseFontSize}px ${canvasSerifFont}`;
+  const lines = wrapChineseText(ctx, item.text, cardW - 130);
+  const lineHeight = verseFontSize * 1.5;
+  const startY = 340;
+
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, W / 2, startY + idx * lineHeight);
+  });
+
+  const refY = Math.min(startY + lines.length * lineHeight + 36, 915);
+  ctx.fillStyle = p.accent;
+  ctx.font = `bold 36px ${canvasSerifFont}`;
+  ctx.fillText(`—— ${item.ref} ——`, W / 2, refY);
+
+  const noteBoxY = Math.max(refY + 48, 950);
+  ctx.fillStyle = p.bg1;
+  roundRect(ctx, cardX + 50, noteBoxY, cardW - 100, 190, 22);
+  ctx.fill();
+
+  ctx.fillStyle = p.sub;
+  ctx.font = `500 28px ${canvasSansFont}`;
+  const noteLines = wrapChineseText(ctx, item.life, cardW - 150).slice(0, 3);
+  noteLines.forEach((nLine, idx) => {
+    ctx.fillText(nLine, W / 2, noteBoxY + 58 + idx * 46);
+  });
+
+  ctx.fillStyle = p.accent;
+  ctx.font = `bold 26px ${canvasSansFont}`;
+  ctx.fillText(`DAY ${item.day}・正氣存內，身心安康`, W / 2, cardY + cardH - 42);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapChineseText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const ch of text) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line !== "") {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function bindEvents() {
+  document.querySelectorAll(".font-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyFontSize(btn.dataset.size));
+  });
+
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.addEventListener("click", () => applyTheme(dot.dataset.themeVal));
+  });
+
+  document.getElementById("voicePlayBtn").addEventListener("click", speakCurrentVerse);
+
+  document.getElementById("voiceRateBtn").addEventListener("click", () => {
+    const rates = [0.75, 0.9, 1.12];
+    const labels = ["慢速（適合長輩靜聽）", "正常語速", "稍快語速"];
+    const currentIdx = rates.findIndex(r => Math.abs(r - state.speechRate) < 0.05);
+    const nextIdx = (currentIdx + 1) % rates.length;
+    state.speechRate = rates[nextIdx];
+    safeSetStorage("neijing_speech_rate", state.speechRate);
+    updateRateButtonText();
+    showToast(`🔊 已切換為${labels[nextIdx]}`);
+    if (state.isSpeaking) {
+      stopSpeech();
+      speakCurrentVerse();
+    }
+  });
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    const prev = state.currentDay <= 1 ? 365 : state.currentDay - 1;
+    renderVerse(prev, true);
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const next = state.currentDay >= 365 ? 1 : state.currentDay + 1;
+    renderVerse(next, true);
+  });
+
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    renderVerse(state.todayDay, true);
+    showToast("🌿 已回到今日專屬養生經文");
+  });
+
+  document.getElementById("randomBtn").addEventListener("click", () => {
+    const rand = Math.floor(Math.random() * 365) + 1;
+    renderVerse(rand, true);
+  });
+
+  document.getElementById("amenBtn").addEventListener("click", (e) => {
+    state.amenDays[state.currentDay] = (state.amenDays[state.currentDay] || 0) + 1;
+    safeSetStorage("neijing_amen_days", state.amenDays);
+    spawnBlessingBurst(e.currentTarget);
+    renderVerse(state.currentDay, false);
+  });
+
+  document.getElementById("favoriteBtn").addEventListener("click", () => {
+    const idx = state.favorites.indexOf(state.currentDay);
+    if (idx === -1) {
+      state.favorites.push(state.currentDay);
+      showToast("已加入我的珍藏 ❤️");
+    } else {
+      state.favorites.splice(idx, 1);
+      showToast("已取消收藏");
+    }
+    safeSetStorage("neijing_favorites_365", state.favorites);
+    renderVerse(state.currentDay, false);
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const item = NEIJING_VERSES_365[state.currentDay - 1];
+    const copyStr = `【每日一句黃帝內經・DAY ${item.day}】\n「${item.text}」—— ${item.ref}\n\n📖 白話字義：${item.meaning}\n🌿 日常養生：${item.life}`;
+    try {
+      await navigator.clipboard.writeText(copyStr);
+      showToast("已複製原文與養生詳解 📋");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = copyStr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("已複製原文與養生詳解 📋");
+    }
+  });
+
+  const themes = ["全部", "順應四時", "調神養心", "治未病", "陽氣為本", "飲食有節", "情志調和", "氣血養護", "起居有常"];
+  document.getElementById("themeChips").innerHTML = themes.map(t =>
+    `<button class="chip-btn ${t === "全部" ? "active" : ""}" data-chip="${t}">${t}</button>`
+  ).join("");
+
+  document.querySelectorAll(".chip-btn").forEach(chip => {
+    chip.addEventListener("click", () => {
+      state.catalogFilter = chip.dataset.chip;
+      document.querySelectorAll(".chip-btn").forEach(c => c.classList.toggle("active", c === chip));
+      renderCatalog();
+    });
+  });
+
+  document.getElementById("openCatalogBtn").addEventListener("click", () => {
+    renderCatalog();
+    document.getElementById("catalogModal").classList.add("open");
+  });
+  document.getElementById("closeCatalogBtn").addEventListener("click", () => {
+    document.getElementById("catalogModal").classList.remove("open");
+  });
+  document.getElementById("searchInput").addEventListener("input", renderCatalog);
+
+  document.getElementById("openFavBtn").addEventListener("click", () => {
+    renderFavorites();
+    document.getElementById("favModal").classList.add("open");
+  });
+  document.getElementById("closeFavBtn").addEventListener("click", () => {
+    document.getElementById("favModal").classList.remove("open");
+  });
+
+  document.getElementById("shareCardBtn").addEventListener("click", () => {
+    drawArtCard();
+    document.getElementById("cardModal").classList.add("open");
+  });
+  document.getElementById("closeCardBtn").addEventListener("click", () => {
+    document.getElementById("cardModal").classList.remove("open");
+  });
+
+  document.querySelectorAll(".style-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      state.cardStyle = tab.dataset.style;
+      document.querySelectorAll(".style-tab").forEach(t => t.classList.toggle("active", t === tab));
+      drawArtCard();
+    });
+  });
+
+  document.getElementById("downloadCardBtn").addEventListener("click", () => {
+    const canvas = document.getElementById("shareCanvas");
+    const link = document.createElement("a");
+    link.download = `每日一句黃帝內經_DAY${state.currentDay}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("圖卡已儲存至裝置 💾");
+  });
+
+  document.getElementById("nativeShareBtn").addEventListener("click", () => {
+    const canvas = document.getElementById("shareCanvas");
+    const item = NEIJING_VERSES_365[state.currentDay - 1];
+    canvas.toBlob(async blob => {
+      if (navigator.share && blob) {
+        const file = new File([blob], `每日一句黃帝內經_DAY${item.day}.png`, { type: "image/png" });
+        try {
+          await navigator.share({
+            title: `每日一句黃帝內經・${item.ref}`,
+            text: `「${item.text}」—— ${item.ref}`,
+            files: [file]
+          });
+          return;
+        } catch (e) {}
+      }
+      const link = document.createElement("a");
+      link.download = `每日一句黃帝內經_DAY${item.day}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已下載圖卡，可直接傳送給親友 📤");
+    }, "image/png");
+  });
+}
+
+initPWASupport();
+applyFontSize(state.fontSize);
+applyTheme(state.theme);
+updateRateButtonText();
+renderVerse(state.todayDay, false);
+bindEvents();
+</script>
+</body>
+</html>
